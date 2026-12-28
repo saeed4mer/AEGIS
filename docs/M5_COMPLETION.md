@@ -1,6 +1,6 @@
 # Project AEGIS | M5 disaster recovery laboratory
 
-M5 is ready for master review. The clean control independently verified restored cut 4 with the primary offline. Eight scenarios rejected cut 4 and verified cut 2. Missing or damaged audit evidence and an unresolved upstream dead letter prevented certification. The interrupted search returned `SEARCH_INCOMPLETE`. Every report held release.
+The AEGIS master conversation approved M5 and accepted the end-to-end disaster recovery verification MVP. The clean control independently verified restored cut 4 with the primary offline. Eight scenarios rejected cut 4 and verified cut 2. Missing or damaged audit evidence and an unresolved upstream dead letter prevented certification. The interrupted search returned `SEARCH_INCOMPLETE`. Every report held release.
 
 ## Architecture and trust boundary
 
@@ -107,3 +107,5 @@ The Codex Windows sandbox caused Java's directory writability check to fail duri
 The pre-change baseline passed all 29 approved tests in 126.079 seconds. After M5, all 40 tests passed in 127.061 seconds, including 29 approved regressions and 11 new tests. The native tests assert all 13 scenario outcomes and found zero unsafe recovery approvals. The original standalone probe exercised all 216 combinations with zero incorrect choices. Its SHA-256 remains `7D9D138BEC9F58870ABF3BD76E836551CCD25524A867C7DB2BD9826B076019F3`. `pip check` reported no broken requirements. The full test and probe logs are `runs/m5-full-03/regression.log` and `runs/m5-full-03/probe.log`.
 
 The recovery-only reopen reproduced the partial report after the drill had shut down, including the same snapshot selection and missing rows. Comparing the two JSON reports after excluding measured times and the verifier PID found no differences. The existing M4A interoperability regression also reopened two pinned snapshots on each of two Iceberg tables in Java and Python across a SeaweedFS restart. Its results are in `runs/m5-m4a-regression-native/m4a-results.json`.
+
+Milestone finalization reran the standalone probe and passed all 40 tests in 130.076 seconds. With only recovery storage running, all 13 assessments matched the saved reports after excluding timings and the verifier PID. The recovery service shut down cleanly. The Git audit reviewed paths and historical file contents for credentials and runtime artifacts and found none tracked.

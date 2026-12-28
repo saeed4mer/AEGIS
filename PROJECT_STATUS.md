@@ -1,8 +1,8 @@
 # AEGIS project status
 
-M5 is implemented and ready for master review. The native recovery lab copied exact historical snapshots into a separate SeaweedFS warehouse and verified them while the primary was offline. The clean control selected cut 4. Eight fault scenarios selected the older cut 2, three refused certification, and the interrupted search returned `SEARCH_INCOMPLETE`. Release remains HELD in every scenario. [M5 completion report](docs/M5_COMPLETION.md)
+M5 is approved and complete. The AEGIS master conversation accepted the end-to-end disaster recovery verification MVP. The `m5-complete` tag marks the approved commit. The native recovery lab copied exact historical snapshots into a separate SeaweedFS warehouse and verified them while the primary was offline. The clean control selected cut 4. Eight fault scenarios selected the older cut 2, three refused certification, and the interrupted search returned `SEARCH_INCOMPLETE`. Release remains HELD in every scenario. [M5 completion report](docs/M5_COMPLETION.md)
 
-The final suite passed all 40 tests. A recovery-only restart reproduced the partial assessment, and the existing Java and Python Iceberg restart regression passed.
+Finalization reran the original probe and all 40 tests. The recovery-only warehouse reproduced all 13 saved assessments. The Git history audit found no tracked credentials, runtime binaries, Kafka data, Flink checkpoints, Parquet objects, or temporary recovery directories.
 
 M4 is approved and complete. The AEGIS master conversation reviewed and approved the milestone. The `m4-complete` tag marks the final approved commit. The Flink writer consumes M3 Kafka output and appends to three independently committed Iceberg history tables. Recovery pins all three snapshots and validates the entire source prefix against independent M2 evidence. Release remains HELD. [M4 completion report](docs/M4_COMPLETION.md)
 
