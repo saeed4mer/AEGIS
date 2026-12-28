@@ -1,6 +1,9 @@
 # AEGIS project status
 
-M4 is implemented and ready for master review. The Flink writer consumes M3 Kafka output and appends to three independently committed Iceberg history tables. Recovery pins all three snapshots and validates the entire source prefix against independent M2 evidence. Release remains HELD. [M4 completion report](docs/M4_COMPLETION.md)
+M4 is approved and complete. The AEGIS master conversation reviewed and approved the milestone. The `m4-complete` tag marks the final approved commit. The Flink writer consumes M3 Kafka output and appends to three independently committed Iceberg history tables. Recovery pins all three snapshots and validates the entire source prefix against independent M2 evidence. Release remains HELD. [M4 completion report](docs/M4_COMPLETION.md)
+
+- The continuous run verified cut 3. The staged run verified cut 4 and reopened that same cut offline. A separate partial-commit drill rejected cut 4 and verified cut 2.
+- Finalization reran the original probe and all 29 regression tests, checked the saved integration verdicts, and reopened the staged warehouse to reverify cut 4.
 
 M4A was approved at `dfd3300`. The native Windows SeaweedFS lab serves an S3-compatible object store and an Iceberg REST catalog. Java and Python reopened exact test snapshots after a service restart. The [M4A checkpoint](docs/M4A_CHECKPOINT.md) records the infrastructure and original measurements.
 

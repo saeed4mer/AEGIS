@@ -1,6 +1,8 @@
 # AEGIS handoff
 
-M4 is ready for master review. The [completion report](docs/M4_COMPLETION.md) documents the native pipeline, exact snapshot inventory, controlled interruption, and offline verification. The business tables live in `s3://aegis-history` under `invoice_history`. The approved [M4A runbook](docs/M4A_CHECKPOINT.md) covers starting the SeaweedFS service.
+M4 is approved and complete at `m4-complete`. The AEGIS master conversation approved the milestone. The [completion report](docs/M4_COMPLETION.md) documents the native pipeline, exact snapshot inventory, controlled interruption, and offline verification. The business tables live in `s3://aegis-history` under `invoice_history`. The approved [M4A runbook](docs/M4A_CHECKPOINT.md) covers starting the SeaweedFS service.
+
+The recorded runs are under `runs/m4-continuous` and `runs/m4-staged-final`, with independent staged evidence under `runs/m4b-source/evidence`. Finalization verified the saved integration results and reopened the exact staged snapshots at cut 4. The partial-commit report records why cut 4 failed and which cut 2 snapshots verified.
 
 Retain the writer's original job configuration and complete checkpoint directories, the closed Kafka capture, the independent M2 export, and the three pinned table snapshots for each candidate. A candidate identified only by the latest invoice view is insufficient. Each table must prove its piece of the complete source prefix, and unresolved conflicts must be included in the review. Release remains HELD.
 
