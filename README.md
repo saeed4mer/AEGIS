@@ -38,6 +38,16 @@ Choose a fresh `--output` directory for each drill. It contains the stopped Post
 
 The [M2 completion report](docs/M2_COMPLETION.md) records observed results and the [M2 architecture and runbook](docs/M2_ARCHITECTURE.md) documents source schemas, evidence publication, trust boundaries and manual operations.
 
+## Run the M3A CDC lab
+
+Install the portable Java, Kafka and Debezium packages using the [M3A checkpoint](docs/M3A_CHECKPOINT.md#installation). Then run the verification against a fresh directory.
+
+```powershell
+& ./.venv/Scripts/python.exe -m lab.m3a_verify --root runs/m3a-verification
+```
+
+The verification starts real PostgreSQL, Kafka and Kafka Connect processes, exercises the pipeline and shuts down the lab. The [M3A runbook](docs/M3A_CHECKPOINT.md#reproduce-or-operate-the-lab) also covers starting and stopping an interactive lab.
+
 ## Run the M1 verifier
 
 ```powershell

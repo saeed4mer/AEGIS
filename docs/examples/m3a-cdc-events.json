@@ -1,0 +1,606 @@
+{
+  "initial_snapshot": [
+    {
+      "topic": "aegis_117b858e-3c47-4af9-ad70-5ad2335a0cf9.business.invoice_header",
+      "partition": 0,
+      "offset": 0,
+      "key": {
+        "run_id": "8715c273-89ba-414d-8fcb-546d9432e4e3",
+        "seq": 1
+      },
+      "value": {
+        "before": null,
+        "after": {
+          "run_id": "8715c273-89ba-414d-8fcb-546d9432e4e3",
+          "seq": 1,
+          "invoice_id": 101,
+          "revision_id": "6c82618f-b5f0-49cf-a11d-c61fee0bfc1a",
+          "gross": 6363,
+          "occurred_at": "2026-12-28T11:08:47.575562Z",
+          "currency": "AED"
+        },
+        "source": {
+          "version": "3.4.3.Final",
+          "connector": "postgresql",
+          "name": "aegis_117b858e-3c47-4af9-ad70-5ad2335a0cf9",
+          "ts_ms": 1798456140806,
+          "snapshot": "first",
+          "db": "aegis_m2",
+          "sequence": "[null,\"27530232\"]",
+          "ts_us": 1798456140806937,
+          "ts_ns": 1798456140806937000,
+          "schema": "business",
+          "table": "invoice_header",
+          "txId": 748,
+          "lsn": 27530232,
+          "xmin": null
+        },
+        "transaction": null,
+        "op": "r",
+        "ts_ms": 1798456140939,
+        "ts_us": 1798456140939476,
+        "ts_ns": 1798456140939476000
+      }
+    },
+    {
+      "topic": "aegis_117b858e-3c47-4af9-ad70-5ad2335a0cf9.business.invoice_line",
+      "partition": 0,
+      "offset": 0,
+      "key": {
+        "run_id": "8715c273-89ba-414d-8fcb-546d9432e4e3",
+        "seq": 1,
+        "line": 1
+      },
+      "value": {
+        "before": null,
+        "after": {
+          "run_id": "8715c273-89ba-414d-8fcb-546d9432e4e3",
+          "seq": 1,
+          "line": 1,
+          "net": 2020
+        },
+        "source": {
+          "version": "3.4.3.Final",
+          "connector": "postgresql",
+          "name": "aegis_117b858e-3c47-4af9-ad70-5ad2335a0cf9",
+          "ts_ms": 1798456140806,
+          "snapshot": "first_in_data_collection",
+          "db": "aegis_m2",
+          "sequence": "[null,\"27530232\"]",
+          "ts_us": 1798456140806937,
+          "ts_ns": 1798456140806937000,
+          "schema": "business",
+          "table": "invoice_line",
+          "txId": 748,
+          "lsn": 27530232,
+          "xmin": null
+        },
+        "transaction": null,
+        "op": "r",
+        "ts_ms": 1798456140955,
+        "ts_us": 1798456140955106,
+        "ts_ns": 1798456140955106900
+      }
+    },
+    {
+      "topic": "aegis_117b858e-3c47-4af9-ad70-5ad2335a0cf9.business.invoice_line",
+      "partition": 0,
+      "offset": 1,
+      "key": {
+        "run_id": "8715c273-89ba-414d-8fcb-546d9432e4e3",
+        "seq": 1,
+        "line": 2
+      },
+      "value": {
+        "before": null,
+        "after": {
+          "run_id": "8715c273-89ba-414d-8fcb-546d9432e4e3",
+          "seq": 1,
+          "line": 2,
+          "net": 4040
+        },
+        "source": {
+          "version": "3.4.3.Final",
+          "connector": "postgresql",
+          "name": "aegis_117b858e-3c47-4af9-ad70-5ad2335a0cf9",
+          "ts_ms": 1798456140806,
+          "snapshot": "last_in_data_collection",
+          "db": "aegis_m2",
+          "sequence": "[null,\"27530232\"]",
+          "ts_us": 1798456140806937,
+          "ts_ns": 1798456140806937000,
+          "schema": "business",
+          "table": "invoice_line",
+          "txId": 748,
+          "lsn": 27530232,
+          "xmin": null
+        },
+        "transaction": null,
+        "op": "r",
+        "ts_ms": 1798456140955,
+        "ts_us": 1798456140955106,
+        "ts_ns": 1798456140955106900
+      }
+    },
+    {
+      "topic": "aegis_117b858e-3c47-4af9-ad70-5ad2335a0cf9.business.invoice_tax",
+      "partition": 0,
+      "offset": 0,
+      "key": {
+        "run_id": "8715c273-89ba-414d-8fcb-546d9432e4e3",
+        "seq": 1
+      },
+      "value": {
+        "before": null,
+        "after": {
+          "run_id": "8715c273-89ba-414d-8fcb-546d9432e4e3",
+          "seq": 1,
+          "tax": 303
+        },
+        "source": {
+          "version": "3.4.3.Final",
+          "connector": "postgresql",
+          "name": "aegis_117b858e-3c47-4af9-ad70-5ad2335a0cf9",
+          "ts_ms": 1798456140806,
+          "snapshot": "last",
+          "db": "aegis_m2",
+          "sequence": "[null,\"27530232\"]",
+          "ts_us": 1798456140806937,
+          "ts_ns": 1798456140806937000,
+          "schema": "business",
+          "table": "invoice_tax",
+          "txId": 748,
+          "lsn": 27530232,
+          "xmin": null
+        },
+        "transaction": null,
+        "op": "r",
+        "ts_ms": 1798456140961,
+        "ts_us": 1798456140961406,
+        "ts_ns": 1798456140961406900
+      }
+    }
+  ],
+  "live_commit": [
+    {
+      "topic": "aegis_117b858e-3c47-4af9-ad70-5ad2335a0cf9.business.invoice_header",
+      "partition": 0,
+      "offset": 1,
+      "key": {
+        "run_id": "8715c273-89ba-414d-8fcb-546d9432e4e3",
+        "seq": 2
+      },
+      "value": {
+        "before": null,
+        "after": {
+          "run_id": "8715c273-89ba-414d-8fcb-546d9432e4e3",
+          "seq": 2,
+          "invoice_id": 202,
+          "revision_id": "a2a04aa4-147e-4985-90a9-119c4e0e91a4",
+          "gross": 12726,
+          "occurred_at": "2026-12-28T11:09:01.418439Z",
+          "currency": "AED"
+        },
+        "source": {
+          "version": "3.4.3.Final",
+          "connector": "postgresql",
+          "name": "aegis_117b858e-3c47-4af9-ad70-5ad2335a0cf9",
+          "ts_ms": 1798456141440,
+          "snapshot": "false",
+          "db": "aegis_m2",
+          "sequence": "[null,\"27530424\"]",
+          "ts_us": 1798456141440796,
+          "ts_ns": 1798456141440796000,
+          "schema": "business",
+          "table": "invoice_header",
+          "txId": 749,
+          "lsn": 27530424,
+          "xmin": null
+        },
+        "transaction": {
+          "id": "749:27530424",
+          "total_order": 1,
+          "data_collection_order": 1
+        },
+        "op": "c",
+        "ts_ms": 1798456141770,
+        "ts_us": 1798456141770679,
+        "ts_ns": 1798456141770679900
+      }
+    },
+    {
+      "topic": "aegis_117b858e-3c47-4af9-ad70-5ad2335a0cf9.business.invoice_line",
+      "partition": 0,
+      "offset": 2,
+      "key": {
+        "run_id": "8715c273-89ba-414d-8fcb-546d9432e4e3",
+        "seq": 2,
+        "line": 1
+      },
+      "value": {
+        "before": null,
+        "after": {
+          "run_id": "8715c273-89ba-414d-8fcb-546d9432e4e3",
+          "seq": 2,
+          "line": 1,
+          "net": 4040
+        },
+        "source": {
+          "version": "3.4.3.Final",
+          "connector": "postgresql",
+          "name": "aegis_117b858e-3c47-4af9-ad70-5ad2335a0cf9",
+          "ts_ms": 1798456141440,
+          "snapshot": "false",
+          "db": "aegis_m2",
+          "sequence": "[null,\"27530720\"]",
+          "ts_us": 1798456141440796,
+          "ts_ns": 1798456141440796000,
+          "schema": "business",
+          "table": "invoice_line",
+          "txId": 749,
+          "lsn": 27530720,
+          "xmin": null
+        },
+        "transaction": {
+          "id": "749:27530720",
+          "total_order": 2,
+          "data_collection_order": 1
+        },
+        "op": "c",
+        "ts_ms": 1798456141770,
+        "ts_us": 1798456141770679,
+        "ts_ns": 1798456141770679900
+      }
+    },
+    {
+      "topic": "aegis_117b858e-3c47-4af9-ad70-5ad2335a0cf9.business.invoice_line",
+      "partition": 0,
+      "offset": 3,
+      "key": {
+        "run_id": "8715c273-89ba-414d-8fcb-546d9432e4e3",
+        "seq": 2,
+        "line": 2
+      },
+      "value": {
+        "before": null,
+        "after": {
+          "run_id": "8715c273-89ba-414d-8fcb-546d9432e4e3",
+          "seq": 2,
+          "line": 2,
+          "net": 8080
+        },
+        "source": {
+          "version": "3.4.3.Final",
+          "connector": "postgresql",
+          "name": "aegis_117b858e-3c47-4af9-ad70-5ad2335a0cf9",
+          "ts_ms": 1798456141440,
+          "snapshot": "false",
+          "db": "aegis_m2",
+          "sequence": "[null,\"27530904\"]",
+          "ts_us": 1798456141440796,
+          "ts_ns": 1798456141440796000,
+          "schema": "business",
+          "table": "invoice_line",
+          "txId": 749,
+          "lsn": 27530904,
+          "xmin": null
+        },
+        "transaction": {
+          "id": "749:27530904",
+          "total_order": 3,
+          "data_collection_order": 2
+        },
+        "op": "c",
+        "ts_ms": 1798456141770,
+        "ts_us": 1798456141770679,
+        "ts_ns": 1798456141770679900
+      }
+    },
+    {
+      "topic": "aegis_117b858e-3c47-4af9-ad70-5ad2335a0cf9.business.invoice_tax",
+      "partition": 0,
+      "offset": 1,
+      "key": {
+        "run_id": "8715c273-89ba-414d-8fcb-546d9432e4e3",
+        "seq": 2
+      },
+      "value": {
+        "before": null,
+        "after": {
+          "run_id": "8715c273-89ba-414d-8fcb-546d9432e4e3",
+          "seq": 2,
+          "tax": 606
+        },
+        "source": {
+          "version": "3.4.3.Final",
+          "connector": "postgresql",
+          "name": "aegis_117b858e-3c47-4af9-ad70-5ad2335a0cf9",
+          "ts_ms": 1798456141440,
+          "snapshot": "false",
+          "db": "aegis_m2",
+          "sequence": "[null,\"27531144\"]",
+          "ts_us": 1798456141440796,
+          "ts_ns": 1798456141440796000,
+          "schema": "business",
+          "table": "invoice_tax",
+          "txId": 749,
+          "lsn": 27531144,
+          "xmin": null
+        },
+        "transaction": {
+          "id": "749:27531144",
+          "total_order": 4,
+          "data_collection_order": 1
+        },
+        "op": "c",
+        "ts_ms": 1798456141786,
+        "ts_us": 1798456141786353,
+        "ts_ns": 1798456141786353000
+      }
+    },
+    {
+      "topic": "aegis_117b858e-3c47-4af9-ad70-5ad2335a0cf9.transaction",
+      "partition": 0,
+      "offset": 0,
+      "key": {
+        "id": "749:27530424"
+      },
+      "value": {
+        "status": "BEGIN",
+        "id": "749:27530424",
+        "event_count": null,
+        "data_collections": null,
+        "ts_ms": 1798456141440
+      }
+    },
+    {
+      "topic": "aegis_117b858e-3c47-4af9-ad70-5ad2335a0cf9.transaction",
+      "partition": 0,
+      "offset": 1,
+      "key": {
+        "id": "749:27531792"
+      },
+      "value": {
+        "status": "END",
+        "id": "749:27531792",
+        "event_count": 4,
+        "data_collections": [
+          {
+            "data_collection": "business.invoice_header",
+            "event_count": 1
+          },
+          {
+            "data_collection": "business.invoice_tax",
+            "event_count": 1
+          },
+          {
+            "data_collection": "business.invoice_line",
+            "event_count": 2
+          }
+        ],
+        "ts_ms": 1798456141440
+      }
+    }
+  ],
+  "after_worker_restart": [
+    {
+      "topic": "aegis_117b858e-3c47-4af9-ad70-5ad2335a0cf9.business.invoice_header",
+      "partition": 0,
+      "offset": 3,
+      "key": {
+        "run_id": "8715c273-89ba-414d-8fcb-546d9432e4e3",
+        "seq": 4
+      },
+      "value": {
+        "before": null,
+        "after": {
+          "run_id": "8715c273-89ba-414d-8fcb-546d9432e4e3",
+          "seq": 4,
+          "invoice_id": 404,
+          "revision_id": "40b4fdc5-6e59-4e83-b17f-b8abc621aa33",
+          "gross": 25452,
+          "occurred_at": "2026-12-28T11:09:05.279160Z",
+          "currency": "AED"
+        },
+        "source": {
+          "version": "3.4.3.Final",
+          "connector": "postgresql",
+          "name": "aegis_117b858e-3c47-4af9-ad70-5ad2335a0cf9",
+          "ts_ms": 1798456145304,
+          "snapshot": "false",
+          "db": "aegis_m2",
+          "sequence": "[\"27534848\",\"27535000\"]",
+          "ts_us": 1798456145304485,
+          "ts_ns": 1798456145304485000,
+          "schema": "business",
+          "table": "invoice_header",
+          "txId": 752,
+          "lsn": 27535000,
+          "xmin": null
+        },
+        "transaction": {
+          "id": "752:27535000",
+          "total_order": 1,
+          "data_collection_order": 1
+        },
+        "op": "c",
+        "ts_ms": 1798456155587,
+        "ts_us": 1798456155587864,
+        "ts_ns": 1798456155587864900
+      }
+    },
+    {
+      "topic": "aegis_117b858e-3c47-4af9-ad70-5ad2335a0cf9.business.invoice_line",
+      "partition": 0,
+      "offset": 6,
+      "key": {
+        "run_id": "8715c273-89ba-414d-8fcb-546d9432e4e3",
+        "seq": 4,
+        "line": 1
+      },
+      "value": {
+        "before": null,
+        "after": {
+          "run_id": "8715c273-89ba-414d-8fcb-546d9432e4e3",
+          "seq": 4,
+          "line": 1,
+          "net": 8080
+        },
+        "source": {
+          "version": "3.4.3.Final",
+          "connector": "postgresql",
+          "name": "aegis_117b858e-3c47-4af9-ad70-5ad2335a0cf9",
+          "ts_ms": 1798456145304,
+          "snapshot": "false",
+          "db": "aegis_m2",
+          "sequence": "[\"27534848\",\"27535296\"]",
+          "ts_us": 1798456145304485,
+          "ts_ns": 1798456145304485000,
+          "schema": "business",
+          "table": "invoice_line",
+          "txId": 752,
+          "lsn": 27535296,
+          "xmin": null
+        },
+        "transaction": {
+          "id": "752:27535296",
+          "total_order": 2,
+          "data_collection_order": 1
+        },
+        "op": "c",
+        "ts_ms": 1798456155597,
+        "ts_us": 1798456155597863,
+        "ts_ns": 1798456155597863400
+      }
+    },
+    {
+      "topic": "aegis_117b858e-3c47-4af9-ad70-5ad2335a0cf9.business.invoice_line",
+      "partition": 0,
+      "offset": 7,
+      "key": {
+        "run_id": "8715c273-89ba-414d-8fcb-546d9432e4e3",
+        "seq": 4,
+        "line": 2
+      },
+      "value": {
+        "before": null,
+        "after": {
+          "run_id": "8715c273-89ba-414d-8fcb-546d9432e4e3",
+          "seq": 4,
+          "line": 2,
+          "net": 16160
+        },
+        "source": {
+          "version": "3.4.3.Final",
+          "connector": "postgresql",
+          "name": "aegis_117b858e-3c47-4af9-ad70-5ad2335a0cf9",
+          "ts_ms": 1798456145304,
+          "snapshot": "false",
+          "db": "aegis_m2",
+          "sequence": "[\"27534848\",\"27535480\"]",
+          "ts_us": 1798456145304485,
+          "ts_ns": 1798456145304485000,
+          "schema": "business",
+          "table": "invoice_line",
+          "txId": 752,
+          "lsn": 27535480,
+          "xmin": null
+        },
+        "transaction": {
+          "id": "752:27535480",
+          "total_order": 3,
+          "data_collection_order": 2
+        },
+        "op": "c",
+        "ts_ms": 1798456155597,
+        "ts_us": 1798456155597863,
+        "ts_ns": 1798456155597863400
+      }
+    },
+    {
+      "topic": "aegis_117b858e-3c47-4af9-ad70-5ad2335a0cf9.business.invoice_tax",
+      "partition": 0,
+      "offset": 3,
+      "key": {
+        "run_id": "8715c273-89ba-414d-8fcb-546d9432e4e3",
+        "seq": 4
+      },
+      "value": {
+        "before": null,
+        "after": {
+          "run_id": "8715c273-89ba-414d-8fcb-546d9432e4e3",
+          "seq": 4,
+          "tax": 1212
+        },
+        "source": {
+          "version": "3.4.3.Final",
+          "connector": "postgresql",
+          "name": "aegis_117b858e-3c47-4af9-ad70-5ad2335a0cf9",
+          "ts_ms": 1798456145304,
+          "snapshot": "false",
+          "db": "aegis_m2",
+          "sequence": "[\"27534848\",\"27535720\"]",
+          "ts_us": 1798456145304485,
+          "ts_ns": 1798456145304485000,
+          "schema": "business",
+          "table": "invoice_tax",
+          "txId": 752,
+          "lsn": 27535720,
+          "xmin": null
+        },
+        "transaction": {
+          "id": "752:27535720",
+          "total_order": 4,
+          "data_collection_order": 1
+        },
+        "op": "c",
+        "ts_ms": 1798456155604,
+        "ts_us": 1798456155604830,
+        "ts_ns": 1798456155604830000
+      }
+    },
+    {
+      "topic": "aegis_117b858e-3c47-4af9-ad70-5ad2335a0cf9.transaction",
+      "partition": 0,
+      "offset": 4,
+      "key": {
+        "id": "752:27535000"
+      },
+      "value": {
+        "status": "BEGIN",
+        "id": "752:27535000",
+        "event_count": null,
+        "data_collections": null,
+        "ts_ms": 1798456145304
+      }
+    },
+    {
+      "topic": "aegis_117b858e-3c47-4af9-ad70-5ad2335a0cf9.transaction",
+      "partition": 0,
+      "offset": 5,
+      "key": {
+        "id": "752:27536368"
+      },
+      "value": {
+        "status": "END",
+        "id": "752:27536368",
+        "event_count": 4,
+        "data_collections": [
+          {
+            "data_collection": "business.invoice_header",
+            "event_count": 1
+          },
+          {
+            "data_collection": "business.invoice_tax",
+            "event_count": 1
+          },
+          {
+            "data_collection": "business.invoice_line",
+            "event_count": 2
+          }
+        ],
+        "ts_ms": 1798456145304
+      }
+    }
+  ]
+}
