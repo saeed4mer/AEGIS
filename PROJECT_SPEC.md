@@ -24,6 +24,10 @@ For batch 7, the probe swaps amounts between two invoice IDs consistently across
 
 ## Scope and limits
 
-M0 is a fixed proof of concept. M1 owns the reusable verifier. The proposed platform adds durable independent evidence, change ingestion, a separate recovery environment and repair planning or replay in later milestones.
+M0 is a fixed proof of concept. M1 provides the reusable verifier. M2 adds durable transaction evidence from PostgreSQL. Later milestones cover change ingestion, a separate recovery environment and repair planning or replay.
 
 Snapshot visibility is modeled. The data files and snapshots are real local Iceberg objects. The experiment does not perform distributed replication or regional disaster recovery, measure failover or estimate how often these failures occur in real outages. Its source evidence is in memory, and the scenario covers a seeded synthetic fixture with one flat tax rate. It provides no UAE tax compliance or e-invoicing validation.
+
+## M2 durable transaction evidence
+
+The source stores each complete synthetic invoice revision and an audit outbox image in one PostgreSQL transaction. An independent account exports the committed audit history to immutable local files. A separate business read builds recovery snapshots. With PostgreSQL stopped, the verifier uses the exported history to construct the complete expected views for the cuts it evaluates. The [M2 architecture](docs/M2_ARCHITECTURE.md) defines the manifest, trust boundary and local reproduction steps.

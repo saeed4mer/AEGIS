@@ -13,7 +13,7 @@ python -m venv .venv
 & ./.venv/Scripts/python.exe -m pip check
 ```
 
-The first setup needs access to a package index or a local wheel cache. The probe and tests run offline after installation. The next commands put temporary Iceberg data on the same drive as the repository for the current PowerShell session.
+The first setup needs access to a package index or a local wheel cache. The probe and tests run locally after installation. Set up PostgreSQL using the M2 instructions below before running the complete suite. The next commands put temporary Iceberg data on the same drive as the repository for the current PowerShell session.
 
 ```powershell
 $env:TMP = (New-Item -ItemType Directory -Path .venv/tmp -Force).FullName
@@ -23,6 +23,20 @@ $env:TEMP = $env:TMP
 ```
 
 The probe prints five summary lines and cleans up its warehouse when it exits. The regression suite checks those lines and verifies the snapshots and data files on disk while its warehouse is open.
+
+## Run the M2 offline recovery drill
+
+Follow the [PostgreSQL setup](docs/M2_ARCHITECTURE.md#windows-setup-and-shutdown) to set `AEGIS_PG_BIN` to a native PostgreSQL `bin` directory. The full regression suite includes the real PostgreSQL integration tests. The tests also detect the portable installation at `.venv/pg-tools/pgsql/bin` or a `pg_ctl` on `PATH`.
+
+```powershell
+& ./.venv/Scripts/python.exe -m lab.m2_demo --pg-bin $env:AEGIS_PG_BIN --output runs/m2-demo
+& ./.venv/Scripts/python.exe -m unittest discover -s tests -v
+& ./.venv/Scripts/python.exe -m aegis.m2.recovery --recovery runs/m2-demo/clean --evidence runs/m2-demo/evidence --cut 3
+```
+
+Choose a fresh `--output` directory for each drill. It contains the stopped PostgreSQL cluster, independently exported evidence, Iceberg recovery snapshots, and one JSON report per scenario. The standalone recovery command needs only the evidence and recovery directories and can run after the drill exits. It exits with `0` for a verified point, `2` for a completed refusal or invalid candidate, and `3` for an incomplete search.
+
+The [M2 completion report](docs/M2_COMPLETION.md) records observed results and the [M2 architecture and runbook](docs/M2_ARCHITECTURE.md) documents source schemas, evidence publication, trust boundaries and manual operations.
 
 ## Run the M1 verifier
 
