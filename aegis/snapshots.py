@@ -10,8 +10,9 @@ class SnapshotReadError(Exception):
 
 
 class IcebergReader:
-    def __init__(self, catalog, *, cache_size=0):
+    def __init__(self, catalog, *, cache_size=0, snapshot_properties=None):
         self.catalog = catalog
+        self._snapshot_properties = tuple((snapshot_properties or {}).items())
         self._scan = lru_cache(maxsize=cache_size)(self._scan_uncached)
 
     def read(self, ref, history):
@@ -38,4 +39,7 @@ class IcebergReader:
             snapshot.summary is None or snapshot.summary.get(version_property) != str(ref.version)
         ):
             raise SnapshotReadError("snapshot_version_mismatch", "Snapshot metadata disagrees with the logical version")
+        for key, value in self._snapshot_properties:
+            if snapshot.summary is None or snapshot.summary.get(key) != value:
+                raise SnapshotReadError("snapshot_provenance_mismatch", f"Snapshot metadata disagrees with {key}")
         return table.scan(snapshot_id=ref.snapshot_id).to_arrow()
