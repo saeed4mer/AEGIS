@@ -1,5 +1,7 @@
 # AEGIS project status
 
+M4A is at the model-switch checkpoint. The native Windows SeaweedFS lab serves an S3-compatible object store and an Iceberg REST catalog. Java and Python wrote and read real Parquet through two snapshots on each disposable table, then reopened the same IDs after a service restart. The three version 1 invoice history schemas were registered in the probe warehouse. The [M4A checkpoint](docs/M4A_CHECKPOINT.md) records the measured results and reproduction commands. M4B awaits authorization after the model switch. Release remains HELD.
+
 M3 is approved and complete. The AEGIS master conversation reviewed and approved the [M3 completion report](docs/M3_COMPLETION.md), which records the continuous pipeline, controlled faults, JVM interruption and recovery, local resource use and reproduction steps. The `m3-complete` tag marks the approved checkpoint.
 
 - The Flink job delivered sequence 1 as four snapshot rows and sequences 2–4 as three live revision envelopes. All four revisions matched independently exported M2 evidence.

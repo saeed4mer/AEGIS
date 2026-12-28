@@ -48,6 +48,16 @@ Build the local Java processor with the [M3 setup commands](docs/M3_COMPLETION.m
 
 The drill writes invoices while PostgreSQL, Connect, Kafka and Flink are running. It compares the resulting Kafka records against offline audit evidence, then tests interruption and state restoration with controlled input in separate Kafka topics. The run directory contains `m3-results.json`, retained checkpoints, logs and the independent evidence store. [M3 completion report](docs/M3_COMPLETION.md)
 
+## Run the M4A lakehouse drill
+
+Install the [native Windows runtime and Java client](docs/M4A_CHECKPOINT.md#install-and-run-on-windows), then choose a fresh run directory.
+
+```powershell
+& .venv/Scripts/python.exe -u -m lab.m4a_verify verify --root runs/m4a-repeat
+```
+
+The drill appends real Parquet data in Python and Java, reads the exact Iceberg snapshots in both, and repeats the reads after stopping and restarting SeaweedFS. See the [M4A checkpoint](docs/M4A_CHECKPOINT.md) for the run evidence, resource measurements, and version 1 history schemas.
+
 ## Run the M3A CDC lab
 
 Install the portable Java, Kafka and Debezium packages using the [M3A checkpoint](docs/M3A_CHECKPOINT.md#installation). Then run the verification against a fresh directory.
