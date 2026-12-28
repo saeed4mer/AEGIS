@@ -1,8 +1,8 @@
 # AEGIS handoff
 
-M4A is at the model-switch checkpoint. Read the [M4A checkpoint](docs/M4A_CHECKPOINT.md) for the native SeaweedFS startup and verified Java/Python restart drill. The catalog and S3 object store share one persistent local service. The `s3://aegis-history` warehouse is reserved for M4B and the disposable writes are in `s3://aegis-m4a-probe`. The [version 1 Iceberg schemas](aegis/lakehouse_schema.py) carry source and run IDs, committed sequence, invoice and revision identities, stable row keys and integer fils.
+M4 is ready for master review. The [completion report](docs/M4_COMPLETION.md) documents the native pipeline, exact snapshot inventory, controlled interruption, and offline verification. The business tables live in `s3://aegis-history` under `invoice_history`. The approved [M4A runbook](docs/M4A_CHECKPOINT.md) covers starting the SeaweedFS service.
 
-After the model switch and explicit M4B authorization, start with the separately bounded M3 baseline and live Kafka revisions. Track physical snapshot IDs separately per table. Validate the complete logical source prefix against the independent M2 evidence before projecting latest invoice state. Release remains HELD.
+Retain the writer's original job configuration and complete checkpoint directories, the closed Kafka capture, the independent M2 export, and the three pinned table snapshots for each candidate. A candidate identified only by the latest invoice view is insufficient. Each table must prove its piece of the complete source prefix, and unresolved conflicts must be included in the review. Release remains HELD.
 
 M3 is approved and complete at `m3-complete`. The AEGIS master conversation approved the [M3 completion report](docs/M3_COMPLETION.md), which covers the build, deployment, evidence checks and recovery results. The final run is stopped under `runs/m3-b4`. Its `m3-results.json` identifies the source, run, checkpoints and resource sample. The separate `flink-continuous.log`, `flink-before-interruption.log` and `flink-restored.log` files show which inputs the job processed in each phase.
 

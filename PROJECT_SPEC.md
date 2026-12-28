@@ -35,3 +35,7 @@ The source stores each complete synthetic invoice revision and an audit outbox i
 ## M3 business change stream
 
 Debezium publishes invoice changes and transaction boundaries to Kafka. A local Flink job uses the PostgreSQL source identity, transaction ID and WAL positions to validate each revision before publishing it to Kafka. Snapshot reads form a separate baseline. The independent M2 history supplies the expected committed sequence and revision contents for offline comparison. [M3 architecture and verification](docs/M3_COMPLETION.md)
+
+## M4 append-only invoice history
+
+A second Flink job consumes validated Kafka revisions and appends invoice headers, lines and taxes to separately committed Iceberg tables. Each source revision retains stable row identities and integer fils. Recovery candidates pair a source/run sequence cut with three exact snapshots and bounded Kafka coverage. The verifier checks every historical row in the prefix against the independent M2 audit before projecting each invoice's latest state. [M4 architecture and verification](docs/M4_COMPLETION.md)

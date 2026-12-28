@@ -58,6 +58,17 @@ Install the [native Windows runtime and Java client](docs/M4A_CHECKPOINT.md#inst
 
 The drill appends real Parquet data in Python and Java, reads the exact Iceberg snapshots in both, and repeats the reads after stopping and restarting SeaweedFS. See the [M4A checkpoint](docs/M4A_CHECKPOINT.md) for the run evidence, resource measurements, and version 1 history schemas.
 
+## Run the M4 streaming and recovery drills
+
+Build the [M4 Flink writer and Java snapshot client](docs/M4_COMPLETION.md#reproduce-on-windows). Use fresh directories and run the drills sequentially.
+
+```powershell
+& .venv/Scripts/python.exe -u -m lab.m4b_verify --stage-source --source-root runs/m4-source-repeat --root runs/m4-staged-repeat
+& .venv/Scripts/python.exe -u -m lab.m4b_continuous --root runs/m4-continuous-repeat
+```
+
+The staged drill uses real Kafka output from M3 and exercises restart, redelivery, partial commits, complete history verification and maintenance. The continuous drill verifies a small live PostgreSQL-to-Iceberg pipeline. The [completion report](docs/M4_COMPLETION.md) describes the exact recovery inputs and manual verification commands.
+
 ## Run the M3A CDC lab
 
 Install the portable Java, Kafka and Debezium packages using the [M3A checkpoint](docs/M3A_CHECKPOINT.md#installation). Then run the verification against a fresh directory.
