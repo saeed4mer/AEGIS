@@ -1,5 +1,7 @@
 # AEGIS handoff
 
+M5 is ready for master review. The verified run is `runs/m5-full-03` with recovery UUID `20f4c272-f5c0-48d0-b4ad-df2e07461102`. The per-scenario assessments under `bundles/` record the exact recovery snapshot IDs, outage checks and evidence coverage. The clean case verified cut 4, and the partial case rejected cut 4 and selected cut 2 while the primary was offline. Retain the prepared inventory, original audit artifacts and closed Kafka captures with the recovery warehouse. Use the documented recovery-only `reopen` command to repeat an assessment after the dedicated services stop. Release remains HELD. [M5 completion report and runbook](docs/M5_COMPLETION.md)
+
 M4 is approved and complete at `m4-complete`. The AEGIS master conversation approved the milestone. The [completion report](docs/M4_COMPLETION.md) documents the native pipeline, exact snapshot inventory, controlled interruption, and offline verification. The business tables live in `s3://aegis-history` under `invoice_history`. The approved [M4A runbook](docs/M4A_CHECKPOINT.md) covers starting the SeaweedFS service.
 
 The recorded runs are under `runs/m4-continuous` and `runs/m4-staged-final`, with independent staged evidence under `runs/m4b-source/evidence`. Finalization verified the saved integration results and reopened the exact staged snapshots at cut 4. The partial-commit report records why cut 4 failed and which cut 2 snapshots verified.

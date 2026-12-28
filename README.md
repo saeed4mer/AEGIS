@@ -2,6 +2,17 @@
 
 AEGIS checks whether historical invoice headers, line items and tax records can be recovered as a consistent set. It reads exact Iceberg snapshots and compares each record with independent evidence before recommending a recovery point. Every report holds release for review.
 
+## Run the M5 disaster recovery lab
+
+Use the existing native PostgreSQL, Kafka, Debezium, Flink and SeaweedFS setup and builds from the [M4 runbook](docs/M4_COMPLETION.md#reproduce-on-windows). In PowerShell from the repository root, choose a fresh `runs/m5-<name>` directory and generate a recovery run UUID.
+
+```powershell
+$m5Run = [guid]::NewGuid().ToString()
+& .venv/Scripts/python.exe -u -m lab.m5_demo demo --root runs/m5-repeat --run-id $m5Run --scenario all
+```
+
+The command generates and streams a synthetic source run, copies exact snapshots to a second warehouse, stops the primary services, and launches a separate verifier for each selected scenario. Each scenario writes `bundles/<scenario>/assessment.json` and a terminal verdict. Use `--help` for individual scenarios. For a stopped run, use `reopen` with the same directory and UUID and a single scenario to start only recovery storage and run another assessment. The [M5 completion report](docs/M5_COMPLETION.md) includes the runbook, report contract and measured results.
+
 ## Run on Windows
 
 Open PowerShell in the repository root. The tested interpreter was 64-bit Python 3.13.7. The probe also declares support for Python 3.12. The pinned environment below was verified on 3.13.7.
