@@ -275,7 +275,8 @@ class Lab:
             try:
                 return {"names": self.rest("/connectors")}
             except HTTPError as exc:
-                if exc.code not in (409, 500, 503):
+                # Jetty may listen before the /connectors route is registered.
+                if exc.code not in (404, 409, 500, 503):
                     raise
                 return False
             except (URLError, TimeoutError):
