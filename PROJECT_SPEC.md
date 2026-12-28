@@ -31,3 +31,7 @@ Snapshot visibility is modeled. The data files and snapshots are real local Iceb
 ## M2 durable transaction evidence
 
 The source stores each complete synthetic invoice revision and an audit outbox image in one PostgreSQL transaction. An independent account exports the committed audit history to immutable local files. A separate business read builds recovery snapshots. With PostgreSQL stopped, the verifier uses the exported history to construct the complete expected views for the cuts it evaluates. The [M2 architecture](docs/M2_ARCHITECTURE.md) defines the manifest, trust boundary and local reproduction steps.
+
+## M3 business change stream
+
+Debezium publishes invoice changes and transaction boundaries to Kafka. A local Flink job uses the PostgreSQL source identity, transaction ID and WAL positions to validate each revision before publishing it to Kafka. Snapshot reads form a separate baseline. The independent M2 history supplies the expected committed sequence and revision contents for offline comparison. [M3 architecture and verification](docs/M3_COMPLETION.md)

@@ -38,6 +38,16 @@ Choose a fresh `--output` directory for each drill. It contains the stopped Post
 
 The [M2 completion report](docs/M2_COMPLETION.md) records observed results and the [M2 architecture and runbook](docs/M2_ARCHITECTURE.md) documents source schemas, evidence publication, trust boundaries and manual operations.
 
+## Run the M3 Flink verification
+
+Build the local Java processor with the [M3 setup commands](docs/M3_COMPLETION.md#reproduction-on-windows). Run the integration drill from the repository root using a fresh directory.
+
+```powershell
+& .venv/Scripts/python.exe -u -m lab.m3_verify --root runs/m3-verification
+```
+
+The drill writes invoices while PostgreSQL, Connect, Kafka and Flink are running. It compares the resulting Kafka records against offline audit evidence, then tests interruption and state restoration with controlled input in separate Kafka topics. The run directory contains `m3-results.json`, retained checkpoints, logs and the independent evidence store. [M3 completion report](docs/M3_COMPLETION.md)
+
 ## Run the M3A CDC lab
 
 Install the portable Java, Kafka and Debezium packages using the [M3A checkpoint](docs/M3A_CHECKPOINT.md#installation). Then run the verification against a fresh directory.

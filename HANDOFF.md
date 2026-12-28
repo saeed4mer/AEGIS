@@ -1,10 +1,12 @@
 # AEGIS handoff
 
-M3A is at the model-switch checkpoint. Start with the [M3A checkpoint](docs/M3A_CHECKPOINT.md) for the real CDC results, runtime versions, commands and measured limits. The final verification run is under `runs/m3a-verify-04`. Use its `m3a-lab.json` for local ports and source identity, and the [captured samples](docs/examples/m3a-cdc-events.json) for the actual record shape.
+M3 awaits master review. The [M3 completion report](docs/M3_COMPLETION.md) covers the build, deployment, evidence checks and recovery results. The final run is stopped under `runs/m3-b4`. Its `m3-results.json` identifies the source, run, checkpoints and resource sample. The separate `flink-continuous.log`, `flink-before-interruption.log` and `flink-restored.log` files show which inputs the job processed in each phase.
+
+For the measured cut, sequence 1 requires the snapshot baseline. Sequences 2–4 have validated live envelopes. Read the `.baseline`, `.revisions` and `.dlq` topics together when reviewing coverage. The separate `.drill` namespace contains controlled tests. Delivery is at least once. Use the source/run/sequence key and verify the payload before accepting a repeat. A conflicting record after publication requires investigation. The M3 deliverable ends at Kafka. Publishing, milestone tagging and M4 await authorization.
+
+M3A was approved at `bed84c1`. The [M3A checkpoint](docs/M3A_CHECKPOINT.md) records the original CDC results, runtime versions, commands and measured limits. The original verification run is under `runs/m3a-verify-04`. Use its `m3a-lab.json` for local ports and source identity, and the [captured samples](docs/examples/m3a-cdc-events.json) for the actual record shape.
 
 The PostgreSQL connector embeds different WAL positions in row and boundary IDs for the same XID. Use the source scope and preserve WAL positions when matching records. Snapshot reads have their own markers and no streaming transaction metadata. Each topic has an independent Kafka partition and offset. The auditor still reads the independent PostgreSQL outbox and writes durable evidence through the existing M2 exporter.
-
-M3B awaits explicit authorization after the model switch. The open work includes Flink runtime and state, transaction assembly, fault testing and evidence comparison.
 
 M2 is approved and complete at `m2-complete`. The AEGIS master conversation reviewed the [M2 completion report](docs/M2_COMPLETION.md), and the project owner accepted the milestone. The [README](README.md) reproduces the six outage scenarios and the complete regression suite. The [M2 runbook](docs/M2_ARCHITECTURE.md) covers PostgreSQL setup, isolated accounts, export and shutdown.
 
