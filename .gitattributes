@@ -1,0 +1,2 @@
+# Preserve the supplied reference script byte for byte at checkout.
+lab/iceberg_restore_probe.py -text
