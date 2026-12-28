@@ -8,6 +8,7 @@ import socket
 import subprocess
 import time
 from contextlib import contextmanager
+from dataclasses import dataclass
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import ProxyHandler, build_opener
@@ -31,14 +32,31 @@ PROBE_WAREHOUSE = f"s3://{PROBE_BUCKET}"
 HTTP = build_opener(ProxyHandler({}))
 
 
-def credentials(root, *, create=False):
+@dataclass(frozen=True)
+class LakehouseInstance:
+    buckets: tuple[str, ...] = (BUSINESS_BUCKET, PROBE_BUCKET)
+    port_offset: int = 0
+
+    @property
+    def s3(self):
+        return f"http://{HOST}:{18333 + self.port_offset}"
+
+    @property
+    def rest(self):
+        return f"http://{HOST}:{18181 + self.port_offset}"
+
+
+PRIMARY = LakehouseInstance()
+
+
+def credentials(root, *, create=False, instance=PRIMARY):
     path = root / "credentials.json"
     if create:
         grants = {
             "catalog": ["Admin"],
             "objects": [
                 f"{action}:{bucket}"
-                for bucket in (BUSINESS_BUCKET, PROBE_BUCKET) for action in ("Read", "Write", "List")
+                for bucket in instance.buckets for action in ("Read", "Write", "List")
             ],
         }
         config = {"identities": [
@@ -55,36 +73,36 @@ def credentials(root, *, create=False):
     return {identity["name"]: identity["credentials"][0] for identity in config["identities"]}
 
 
-def object_store(keys):
+def object_store(keys, instance=PRIMARY):
     objects = keys["objects"]
     return fs.S3FileSystem(
-        endpoint_override=S3, region=REGION,
+        endpoint_override=instance.s3, region=REGION,
         access_key=objects["accessKey"], secret_key=objects["secretKey"],
         connect_timeout=2, request_timeout=4,
         retry_strategy=fs.AwsStandardS3RetryStrategy(max_attempts=1),
     )
 
 
-def catalog(keys, warehouse):
+def catalog(keys, warehouse, instance=PRIMARY):
     control = keys["catalog"]
     objects = keys["objects"]
     return load_catalog("aegis", **{
-        "type": "rest", "uri": REST, "warehouse": warehouse,
-        "rest.auth.type": "oauth2", "oauth2-server-uri": f"{REST}/v1/oauth/tokens",
+        "type": "rest", "uri": instance.rest, "warehouse": warehouse,
+        "rest.auth.type": "oauth2", "oauth2-server-uri": f"{instance.rest}/v1/oauth/tokens",
         "credential": f"{control['accessKey']}:{control['secretKey']}",
         "py-io-impl": "pyiceberg.io.pyarrow.PyArrowFileIO",
-        "s3.endpoint": S3, "s3.region": REGION,
+        "s3.endpoint": instance.s3, "s3.region": REGION,
         "s3.access-key-id": objects["accessKey"], "s3.secret-access-key": objects["secretKey"],
         "s3.force-virtual-addressing": "false",
     })
 
 
-def health(keys):
-    store = object_store(keys)
-    for bucket in (BUSINESS_BUCKET, PROBE_BUCKET):
+def health(keys, instance=PRIMARY):
+    store = object_store(keys, instance)
+    for bucket in instance.buckets:
         if store.get_file_info(bucket).type != fs.FileType.Directory:
             raise RuntimeError(f"S3 bucket {bucket} is missing")
-        catalog(keys, f"s3://{bucket}").list_namespaces()
+        catalog(keys, f"s3://{bucket}", instance).list_namespaces()
 
 
 def anonymous_status(url):
@@ -132,23 +150,24 @@ def client_environment(keys):
 
 
 @contextmanager
-def lakehouse(root):
+def lakehouse(root, instance=PRIMARY):
     if not WEED.is_file():
         raise FileNotFoundError(f"Missing {WEED}. Install the M4A runtime first.")
-    for port in (12535, 18181, 18333, 18888, 19333, 19340, 22535, 28333, 28888, 29333, 29340):
+    offset = instance.port_offset
+    for base in (12535, 18181, 18333, 18888, 19333, 19340, 22535, 28333, 28888, 29333, 29340):
         with socket.socket() as listener:
             listener.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
-            listener.bind((HOST, port))
+            listener.bind((HOST, base + offset))
 
     (root / "seaweed").mkdir(parents=True, exist_ok=True)
-    keys = credentials(root, create=True)
+    keys = credentials(root, create=True, instance=instance)
     weed_args = [
         str(WEED), "mini", f"-ip={HOST}", f"-ip.bind={HOST}", "-dir=seaweed",
-        "-master.port=19333", "-master.telemetry=false", "-master.volumeSizeLimitMB=128",
-        "-volume.port=19340", "-volume.max=8", "-filer.port=18888",
-        "-s3.port=18333", "-s3.config=credentials.json", f"-s3.region={REGION}",
-        "-s3.iam=false", "-s3.port.iceberg=18181", "-s3.port.lance=0", f"-s3.externalUrl={S3}",
-        f"-tableBucket={BUSINESS_BUCKET},{PROBE_BUCKET}",
+        f"-master.port={19333 + offset}", "-master.telemetry=false", "-master.volumeSizeLimitMB=128",
+        f"-volume.port={19340 + offset}", "-volume.max=8", f"-filer.port={18888 + offset}",
+        f"-s3.port={18333 + offset}", "-s3.config=credentials.json", f"-s3.region={REGION}",
+        "-s3.iam=false", f"-s3.port.iceberg={18181 + offset}", "-s3.port.lance=0",
+        f"-s3.externalUrl={instance.s3}", f"-tableBucket={','.join(instance.buckets)}",
         "-admin.ui=false", "-admin.allowInsecureBind=false", "-admin.port.legacy=0",
         "-webdav=false", "-mq.broker=false",
     ]
@@ -164,7 +183,7 @@ def lakehouse(root):
             if process.poll() is not None:
                 raise RuntimeError(f"SeaweedFS exited ({process.returncode}). See {root / 'seaweed.log'}")
             try:
-                health(keys)
+                health(keys, instance)
                 break
             except (OSError, RuntimeError, NoSuchNamespaceError) as error:
                 if time.monotonic() >= deadline:
