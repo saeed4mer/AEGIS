@@ -1,6 +1,6 @@
 # Project AEGIS | M3 local streaming verification
 
-M3 is implemented locally and ready for master review. On 28 December 2026, one initial revision and three streamed revisions matched independently exported evidence through cut 4. A separate fault drill recovered an incomplete transaction from a persisted checkpoint after terminating the Flink JVM.
+M3 is approved by the AEGIS master conversation. On 28 December 2026, one initial revision and three streamed revisions matched independently exported evidence through cut 4. A separate fault drill recovered an incomplete transaction from a persisted checkpoint after terminating the Flink JVM.
 
 ## Verification summary
 

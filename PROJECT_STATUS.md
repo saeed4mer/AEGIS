@@ -1,6 +1,6 @@
 # AEGIS project status
 
-M3 is implemented locally and awaits master review. The [M3 completion report](docs/M3_COMPLETION.md) records the continuous pipeline, controlled faults, JVM interruption and recovery, local resource use and reproduction steps.
+M3 is approved and complete. The AEGIS master conversation reviewed and approved the [M3 completion report](docs/M3_COMPLETION.md), which records the continuous pipeline, controlled faults, JVM interruption and recovery, local resource use and reproduction steps. The `m3-complete` tag marks the approved checkpoint.
 
 - The Flink job delivered sequence 1 as four snapshot rows and sequences 2–4 as three live revision envelopes. All four revisions matched independently exported M2 evidence.
 - A separate drill forcibly stopped the JVM with five buffered events. The restored job resumed at Kafka offset 5 and completed the invoice with the missing line.
