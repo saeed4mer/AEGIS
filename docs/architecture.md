@@ -1,0 +1,17 @@
+# Architecture and trust boundaries
+
+AEGIS recovers a provable prefix of committed synthetic invoice revisions. A recovery **cut** is the committed sequence through which the candidate claims complete history. A **candidate** supplies the exact header, line and tax table identities and snapshots for that cut. The verifier checks the full prefix, including superseded revisions, and derives a current invoice projection from the verified history. [System diagram](../README.md#system-architecture)
+
+| Boundary | Implementation |
+| --- | --- |
+| Source and audit | A transaction locks the per-run sequence counter and commits invoice revisions and full audit images together. A separate auditor exports a sealed contiguous prefix. The verifier can use the exported files while PostgreSQL is stopped. [Source architecture](M2_ARCHITECTURE.md) |
+| Change capture and assembly | Debezium publishes business rows and transaction boundaries to Kafka. Flink uses keyed state and checkpoints to assemble revisions. Incomplete or conflicting input goes to dead-letter topics. The history writer also quarantines rejected input. [CDC contract](M3A_CHECKPOINT.md), [stream and restart evidence](M3_COMPLETION.md) |
+| Primary warehouse | Flink writes append-only history to format-v2 Iceberg tables through SeaweedFS's Iceberg REST catalog and S3 gateway. Header, line and tax snapshots can advance separately. [History layouts and recovery proof](M4_COMPLETION.md) |
+| Restored warehouse | Exact snapshot copies and their mapping go into a separate SeaweedFS instance. The lab stops the primary and assesses declared candidates with bucket-scoped read credentials. Candidate checks use independent evidence plus Kafka capture bounds and scoped dead letters. [Restore preparation and outage checks](M5_COMPLETION.md) |
+| Repaired warehouse | The plan binds the verified starting target and replay range. The writer copies the verified prefix and replays retained Kafka payloads into a third warehouse. The reconciliation ledger tracks intent and observed commits. The independent full-prefix check uses source evidence again before a target can be approved. [Writer and replay contract](M6_COMPLETION.md) |
+| Read publication | Approval revalidates the exact candidate or repaired snapshots and activates a schema-2 read manifest in one SQLite transaction. The checked read revalidates the active target. Rollback also validates the previous target before switching the pointer. [Approval and checked-read behavior](FINAL_REAUDIT.md#5-independent-adversarial-reproduction-results) |
+| Monitoring | The exporter reads recorded assessments, repair reports and the ledger. Prometheus scrapes it and Grafana queries the recorded state. Release authority stays with the explicit approval path. [Metric scope and availability](runbook.md#monitoring) |
+
+The Kafka capture supplies replay payloads and constrains which inputs can be proved complete. The protected audit export supplies expected committed history. A valid hash or a healthy scrape alone cannot establish source truth. The lab assumes a trusted source writer, retained exact snapshots, protected evidence and a controlled local writer.
+
+The three warehouses have their own loopback ports, directories and credentials. Those controls exercise logical isolation and permissions within a shared laptop, disk and user account. Business write release stays held. [Architecture decisions](architecture-decisions.md) · [Native Windows runbook](runbook.md)
