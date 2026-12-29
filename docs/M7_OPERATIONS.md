@@ -78,6 +78,10 @@ Compare each archive with `Get-FileHash -LiteralPath <archive> -Algorithm SHA256
 
 ## Regression and service shutdown
 
+GitHub Actions run [52493303344](https://github.com/saeed4mer/AEGIS/actions/runs/52493303344/job/162396627989) passed PostgreSQL version checks and the Iceberg probe. The regression step failed when `initdb` could not read `.bootstrap-password` in the private cluster directory. On an elevated Windows runner, that directory can be owned by Administrators, whose group permissions PostgreSQL disables when it restarts under a restricted token. The launcher now grants the current user SID inheritable Modify access on each newly created cluster directory. SCRAM authentication and the five explicit native integration skips still apply.
+
+Local Windows validation passed the original Iceberg probe, the portable suite with 62 passes and five skips, and the five benchmark and monitoring checks. A separate PostgreSQL bootstrap confirmed that the password file inherited the current user's grant and that SCRAM rejected an incorrect password. Hosted validation of the ACL change is pending.
+
 ```powershell
 & $aegisPython -m unittest discover -s tests -v
 $env:AEGIS_M5_INTEGRATION_ROOT = (Resolve-Path $m5Root).Path

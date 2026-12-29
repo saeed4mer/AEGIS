@@ -1,6 +1,7 @@
 """Control a dedicated, portable PostgreSQL cluster for the local M2 lab."""
 
 import argparse
+import csv
 import json
 import os
 from pathlib import Path
@@ -40,6 +41,15 @@ class LocalPostgres:
             probe.bind(("127.0.0.1", port or 0))
             port = probe.getsockname()[1]
         self.root.mkdir(mode=0o700)
+        if os.name == "nt":
+            # An elevated process can create a directory owned by Administrators.
+            # PostgreSQL drops that group from its token. Grant this user access
+            # to the private directory and the files created inside it.
+            identity = run(["whoami.exe", "/user", "/fo", "csv", "/nh"],
+                           capture_output=True, text=True, check=True, timeout=10)
+            _, sid = next(csv.reader(identity.stdout.splitlines()))
+            run(["icacls.exe", str(self.root), "/grant", f"*{sid}:(OI)(CI)M"],
+                stdout=DEVNULL, check=True, timeout=10)
         passwords = {role: token_urlsafe(32) for role in ROLES}
         self._save_credentials(self.credentials, port, passwords)
         for account in ("writer", "auditor", "reader"):
