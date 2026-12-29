@@ -1,0 +1,69 @@
+# HELP aegis_assessment_available Whether an explicitly configured M5 assessment could be read.
+# TYPE aegis_assessment_available gauge
+aegis_assessment_available 1
+# HELP aegis_ledger_available Whether the M6 ledger could be read.
+# TYPE aegis_ledger_available gauge
+aegis_ledger_available 1
+# HELP aegis_source_evidence_cut Contiguous independently validated audit sequence in the primary assessment.
+# TYPE aegis_source_evidence_cut gauge
+aegis_source_evidence_cut 4
+# HELP aegis_table_committed_cut Per-table cut proved in the latest independently verified report.
+# TYPE aegis_table_committed_cut gauge
+aegis_table_committed_cut{role="headers"} 4
+aegis_table_committed_cut{role="lines"} 4
+aegis_table_committed_cut{role="tax"} 4
+# HELP aegis_verified_cut Latest independently verified cut in the configured scope.
+# TYPE aegis_verified_cut gauge
+aegis_verified_cut 4
+# HELP aegis_recovery_gap_transactions Attested source head minus latest independently verified cut.
+# TYPE aegis_recovery_gap_transactions gauge
+aegis_recovery_gap_transactions 0
+# HELP aegis_verification_seconds Latest recorded verifier elapsed time by phase.
+# TYPE aegis_verification_seconds gauge
+aegis_verification_seconds{phase="restored"} 1.2505042999982834
+aegis_verification_seconds{phase="repaired"} 0.9485125000064727
+# HELP aegis_candidate_search_seconds Recorded M5 verification and candidate search including proof frontier and advice.
+# TYPE aegis_candidate_search_seconds gauge
+aegis_candidate_search_seconds 1.2505042999982834
+# HELP aegis_verification_reports Count of currently retained terminal reports by verdict.
+# TYPE aegis_verification_reports gauge
+aegis_verification_reports{verdict="VERIFIED"} 3
+aegis_verification_reports{verdict="INVALID"} 0
+aegis_verification_reports{verdict="UNVERIFIABLE"} 1
+aegis_verification_reports{verdict="SEARCH_INCOMPLETE"} 0
+# HELP aegis_refusals Count of currently retained non-verified top-level reports by bounded reason.
+# TYPE aegis_refusals gauge
+aegis_refusals{reason="missing_or_damaged_evidence"} 1
+# HELP aegis_pending_transactions_available Whether live Flink pending transaction state is observable.
+# TYPE aegis_pending_transactions_available gauge
+aegis_pending_transactions_available 0
+# HELP aegis_dead_letters Number of records inside each captured dead-letter window.
+# TYPE aegis_dead_letters gauge
+aegis_dead_letters{channel="dlq"} 0
+aegis_dead_letters{channel="quarantine"} 0
+# HELP aegis_replay_attempts Retained replay attempts by ledger status.
+# TYPE aegis_replay_attempts gauge
+aegis_replay_attempts{status="RUNNING"} 0
+aegis_replay_attempts{status="VERIFIED"} 1
+aegis_replay_attempts{status="REFUSED"} 0
+aegis_replay_attempts{status="UNCERTAIN"} 0
+# HELP aegis_sink_commit_timestamp_seconds Commit time from exact observed repaired Iceberg snapshot metadata.
+# TYPE aegis_sink_commit_timestamp_seconds gauge
+aegis_sink_commit_timestamp_seconds 1798516827.864
+# HELP aegis_recovery_execution_seconds Latest replay execution duration including its independent verification.
+# TYPE aegis_recovery_execution_seconds gauge
+aegis_recovery_execution_seconds 8.907249200012302
+# HELP aegis_active_manifest_cut Committed cut of the approved read-only ledger pointer.
+# TYPE aegis_active_manifest_cut gauge
+aegis_active_manifest_cut 2
+# HELP aegis_business_release_held Whether the recorded business release state is HELD.
+# TYPE aegis_business_release_held gauge
+aegis_business_release_held 1
+# HELP aegis_observation_timestamp_seconds Artifact event timestamp by source.
+# TYPE aegis_observation_timestamp_seconds gauge
+aegis_observation_timestamp_seconds{source="assessment"} 1798487112.3619492
+aegis_observation_timestamp_seconds{source="replay_report"} 1798516830.243258
+aegis_observation_timestamp_seconds{source="approval"} 1798516841.727695
+# HELP aegis_collection_timestamp_seconds Unix timestamp of this scrape.
+# TYPE aegis_collection_timestamp_seconds gauge
+aegis_collection_timestamp_seconds 1798516851.7970386

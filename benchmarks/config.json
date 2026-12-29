@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "seed": 123,
+  "scales": [1000, 10000],
+  "warmups": 1,
+  "repetitions": 30,
+  "native_objectives": {"rto_seconds": 120, "rpo_committed_transactions": 0}
+}

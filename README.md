@@ -1,6 +1,27 @@
 # Project AEGIS
 
-AEGIS checks whether historical invoice headers, line items and tax records can be recovered as a consistent set. It reads exact Iceberg snapshots and compares each record with independent evidence before recommending a recovery point. Every report holds business release for review.
+A UAE-inspired synthetic invoice warehouse can come back with matching row counts and totals while the wrong amounts are assigned to individual invoices. In the original experiment, all 216 Iceberg restore combinations passed the aggregate checks and 210 contained invoice-level inconsistencies. The V6/V5/V6 restore preserved AED 1,050,525.00 while 999 of 1,000 invoices failed reconciliation. The recovery search chose V5 and selected the correct fallback in all 216 combinations.
+
+AEGIS follows PostgreSQL revisions through Debezium, Kafka and Flink to append-only Iceberg tables served by native SeaweedFS. A separate auditor account exports sealed PostgreSQL outbox evidence. The recovery verifier uses that evidence to select the newest provable prefix across exact Iceberg snapshots. The M6 writer replays a proven gap from a closed Kafka capture into a separate warehouse and verifies the full result before an operator may activate or roll back a versioned read-only manifest. Business release stays held. The financial rules are synthetic and provide no regulatory certification.
+
+In the M7 comparison, independent evidence accepted zero of six known invalid candidates at each scale. Median clean verification was 63.8 ms at 1,000 invoices and 480.7 ms at 10,000. The 100,000-invoice scale was left unmeasured because of the laptop's available memory.
+
+- [Architecture and trust boundaries](docs/M7_ARCHITECTURE.md), [architecture decisions](docs/M7_ADRS.md)
+- [Windows prerequisites, quick start and monitoring](docs/M7_OPERATIONS.md)
+- [Benchmark results and methodology](docs/M7_BENCHMARKS.md), [three-minute demo](docs/M7_DEMO.md)
+- [M7 review report and integration coverage](docs/M7_COMPLETION.md)
+
+Quickest reproduction after installing the pinned requirements in the local Python 3.13.7 environment.
+
+```powershell
+$env:TMP = (New-Item -ItemType Directory -Path .venv/tmp -Force).FullName
+$env:TEMP = $env:TMP
+& .venv/Scripts/python.exe lab/iceberg_restore_probe.py
+& .venv/Scripts/python.exe -m aegis mixed
+& .venv/Scripts/python.exe -m lab.m7_benchmark --output runs/m7-benchmark/results.json
+```
+
+The GitHub workflow runs the preserved probe, deterministic gates and local PostgreSQL tests. The full native Kafka, Flink, Iceberg and recovery drills run separately. The three storage instances share a single laptop and disk. Verification depends on retained evidence, closed input boundaries and access to the exact pinned snapshot objects. Loss of that host, missing proof and expired snapshots remain limits on recovery.
 
 ## Run M6 controlled recovery
 

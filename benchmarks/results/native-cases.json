@@ -1,0 +1,433 @@
+[
+  {
+    "scenario": "clean",
+    "policy": "A",
+    "candidate_cuts": [
+      4,
+      2
+    ],
+    "newest_truth": "valid",
+    "newest_proof": true,
+    "expected": 4,
+    "selected": 4,
+    "verdict": "VERIFIED",
+    "outcomes": [
+      {
+        "version": 4,
+        "verdict": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "scenario": "clean",
+    "policy": "B",
+    "candidate_cuts": [
+      4,
+      2
+    ],
+    "newest_truth": "valid",
+    "newest_proof": true,
+    "expected": 4,
+    "selected": 4,
+    "verdict": "VERIFIED",
+    "outcomes": [
+      {
+        "version": 4,
+        "verdict": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "scenario": "clean",
+    "policy": "C",
+    "candidate_cuts": [
+      4,
+      2
+    ],
+    "newest_truth": "valid",
+    "newest_proof": true,
+    "expected": 4,
+    "selected": 4,
+    "verdict": "VERIFIED",
+    "outcomes": [
+      {
+        "verdict": "VERIFIED",
+        "version": 4
+      }
+    ]
+  },
+  {
+    "scenario": "partial",
+    "policy": "A",
+    "candidate_cuts": [
+      4,
+      2
+    ],
+    "newest_truth": "invalid",
+    "newest_proof": true,
+    "expected": 2,
+    "selected": 2,
+    "verdict": "VERIFIED",
+    "outcomes": [
+      {
+        "version": 4,
+        "verdict": "INVALID"
+      },
+      {
+        "version": 2,
+        "verdict": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "scenario": "partial",
+    "policy": "B",
+    "candidate_cuts": [
+      4,
+      2
+    ],
+    "newest_truth": "invalid",
+    "newest_proof": true,
+    "expected": 2,
+    "selected": 2,
+    "verdict": "VERIFIED",
+    "outcomes": [
+      {
+        "version": 4,
+        "verdict": "INVALID"
+      },
+      {
+        "version": 2,
+        "verdict": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "scenario": "partial",
+    "policy": "C",
+    "candidate_cuts": [
+      4,
+      2
+    ],
+    "newest_truth": "invalid",
+    "newest_proof": true,
+    "expected": 2,
+    "selected": 2,
+    "verdict": "VERIFIED",
+    "outcomes": [
+      {
+        "verdict": "INVALID",
+        "version": 4
+      },
+      {
+        "verdict": "VERIFIED",
+        "version": 2
+      }
+    ]
+  },
+  {
+    "scenario": "missing-revision",
+    "policy": "A",
+    "candidate_cuts": [
+      4,
+      2
+    ],
+    "newest_truth": "invalid",
+    "newest_proof": true,
+    "expected": 2,
+    "selected": 4,
+    "verdict": "VERIFIED",
+    "outcomes": [
+      {
+        "version": 4,
+        "verdict": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "scenario": "missing-revision",
+    "policy": "B",
+    "candidate_cuts": [
+      4,
+      2
+    ],
+    "newest_truth": "invalid",
+    "newest_proof": true,
+    "expected": 2,
+    "selected": 2,
+    "verdict": "VERIFIED",
+    "outcomes": [
+      {
+        "version": 4,
+        "verdict": "INVALID"
+      },
+      {
+        "version": 2,
+        "verdict": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "scenario": "missing-revision",
+    "policy": "C",
+    "candidate_cuts": [
+      4,
+      2
+    ],
+    "newest_truth": "invalid",
+    "newest_proof": true,
+    "expected": 2,
+    "selected": 2,
+    "verdict": "VERIFIED",
+    "outcomes": [
+      {
+        "verdict": "INVALID",
+        "version": 4
+      },
+      {
+        "verdict": "VERIFIED",
+        "version": 2
+      }
+    ]
+  },
+  {
+    "scenario": "wrong-invoices",
+    "policy": "A",
+    "candidate_cuts": [
+      4,
+      2
+    ],
+    "newest_truth": "invalid",
+    "newest_proof": true,
+    "expected": 2,
+    "selected": 4,
+    "verdict": "VERIFIED",
+    "outcomes": [
+      {
+        "version": 4,
+        "verdict": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "scenario": "wrong-invoices",
+    "policy": "B",
+    "candidate_cuts": [
+      4,
+      2
+    ],
+    "newest_truth": "invalid",
+    "newest_proof": true,
+    "expected": 2,
+    "selected": 4,
+    "verdict": "VERIFIED",
+    "outcomes": [
+      {
+        "version": 4,
+        "verdict": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "scenario": "wrong-invoices",
+    "policy": "C",
+    "candidate_cuts": [
+      4,
+      2
+    ],
+    "newest_truth": "invalid",
+    "newest_proof": true,
+    "expected": 2,
+    "selected": 2,
+    "verdict": "VERIFIED",
+    "outcomes": [
+      {
+        "verdict": "INVALID",
+        "version": 4
+      },
+      {
+        "verdict": "VERIFIED",
+        "version": 2
+      }
+    ]
+  },
+  {
+    "scenario": "missing-evidence",
+    "policy": "A",
+    "candidate_cuts": [
+      4,
+      2
+    ],
+    "newest_truth": "valid",
+    "newest_proof": false,
+    "expected": null,
+    "selected": 4,
+    "verdict": "VERIFIED",
+    "outcomes": [
+      {
+        "version": 4,
+        "verdict": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "scenario": "missing-evidence",
+    "policy": "B",
+    "candidate_cuts": [
+      4,
+      2
+    ],
+    "newest_truth": "valid",
+    "newest_proof": false,
+    "expected": null,
+    "selected": 4,
+    "verdict": "VERIFIED",
+    "outcomes": [
+      {
+        "version": 4,
+        "verdict": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "scenario": "missing-evidence",
+    "policy": "C",
+    "candidate_cuts": [
+      4,
+      2
+    ],
+    "newest_truth": "valid",
+    "newest_proof": false,
+    "expected": null,
+    "selected": null,
+    "verdict": "UNVERIFIABLE",
+    "outcomes": [
+      {
+        "verdict": "UNVERIFIABLE",
+        "version": 4
+      },
+      {
+        "verdict": "UNVERIFIABLE",
+        "version": 2
+      }
+    ]
+  },
+  {
+    "scenario": "damaged-evidence",
+    "policy": "A",
+    "candidate_cuts": [
+      4,
+      2
+    ],
+    "newest_truth": "valid",
+    "newest_proof": false,
+    "expected": null,
+    "selected": 4,
+    "verdict": "VERIFIED",
+    "outcomes": [
+      {
+        "version": 4,
+        "verdict": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "scenario": "damaged-evidence",
+    "policy": "B",
+    "candidate_cuts": [
+      4,
+      2
+    ],
+    "newest_truth": "valid",
+    "newest_proof": false,
+    "expected": null,
+    "selected": 4,
+    "verdict": "VERIFIED",
+    "outcomes": [
+      {
+        "version": 4,
+        "verdict": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "scenario": "damaged-evidence",
+    "policy": "C",
+    "candidate_cuts": [
+      4,
+      2
+    ],
+    "newest_truth": "valid",
+    "newest_proof": false,
+    "expected": null,
+    "selected": null,
+    "verdict": "UNVERIFIABLE",
+    "outcomes": [
+      {
+        "verdict": "UNVERIFIABLE",
+        "version": 4
+      },
+      {
+        "verdict": "UNVERIFIABLE",
+        "version": 2
+      }
+    ]
+  },
+  {
+    "scenario": "interrupted",
+    "policy": "A",
+    "candidate_cuts": [
+      4,
+      2
+    ],
+    "newest_truth": "invalid",
+    "newest_proof": true,
+    "expected": null,
+    "selected": null,
+    "verdict": "SEARCH_INCOMPLETE",
+    "outcomes": [
+      {
+        "version": 4,
+        "verdict": "INVALID"
+      }
+    ]
+  },
+  {
+    "scenario": "interrupted",
+    "policy": "B",
+    "candidate_cuts": [
+      4,
+      2
+    ],
+    "newest_truth": "invalid",
+    "newest_proof": true,
+    "expected": null,
+    "selected": null,
+    "verdict": "SEARCH_INCOMPLETE",
+    "outcomes": [
+      {
+        "version": 4,
+        "verdict": "INVALID"
+      }
+    ]
+  },
+  {
+    "scenario": "interrupted",
+    "policy": "C",
+    "candidate_cuts": [
+      4,
+      2
+    ],
+    "newest_truth": "invalid",
+    "newest_proof": true,
+    "expected": null,
+    "selected": null,
+    "verdict": "SEARCH_INCOMPLETE",
+    "outcomes": [
+      {
+        "verdict": "INVALID",
+        "version": 4
+      }
+    ]
+  }
+]

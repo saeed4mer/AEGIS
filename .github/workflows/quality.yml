@@ -1,0 +1,45 @@
+name: AEGIS quality gates
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.7'
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-m3a.txt
+      - name: Install pinned Python and PostgreSQL dependencies
+        shell: pwsh
+        run: |
+          python -m pip install -r requirements.txt -r requirements-m3a.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $pgRoot = New-Item -ItemType Directory -Force .venv/pg-tools
+          $archive = Join-Path $pgRoot.FullName 'postgresql.zip'
+          curl.exe --fail --location --retry 2 --max-time 180 --output $archive 'https://get.enterprisedb.com/postgresql/postgresql-17.12-4-windows-x64-binaries.zip'
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ((Get-FileHash -LiteralPath $archive).Hash -ne 'a8cc32b7b87f849fe02f53a07a08f5f3fea1941bd607d347f1454e0502806a08') { throw 'PostgreSQL ZIP checksum mismatch' }
+          python -m zipfile -e $archive $pgRoot.FullName
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "AEGIS_PG_BIN=$((Resolve-Path .venv/pg-tools/pgsql/bin).Path)" >> $env:GITHUB_ENV
+      - name: Approved Iceberg probe and portable regression suite
+        shell: pwsh
+        run: |
+          $env:TMP = (New-Item -ItemType Directory -Force .venv/tmp).FullName
+          $env:TEMP = $env:TMP
+          python lab/iceberg_restore_probe.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -v

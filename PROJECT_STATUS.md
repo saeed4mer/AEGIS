@@ -1,6 +1,8 @@
 # AEGIS project status
 
-M6 is implemented and awaiting master review. The native partial-restore drill recovered cut 4 from the verified cut 2 prefix using retained Kafka revisions. The interrupted run held certification and resumed safely. A repeated execution kept all logical records and snapshots identical. The isolated Flink redrive resolved one scoped assembly timeout and preserved the original dead letter. The operator approved the cut 4 read manifest and rolled back to the prior cut 2 manifest. All 50 tests passed. [M6 completion report](docs/M6_COMPLETION.md)
+M7 measures the existing recovery workflow and packages it for master review. The benchmark compares aggregate, internal consistency and independent evidence on exact Iceberg snapshots. [M7 review report](docs/M7_COMPLETION.md)
+
+M6 is approved. The `m6-complete` tag pins the approved implementation. The native partial-restore drill recovered cut 4 from the verified cut 2 prefix using retained Kafka revisions. The interrupted run held certification and resumed safely. A repeated execution kept all logical records and snapshots identical. The isolated Flink redrive resolved one scoped assembly timeout and preserved the original dead letter. The operator approved the cut 4 read manifest and rolled back to the prior cut 2 manifest. All 50 tests passed. [M6 completion report](docs/M6_COMPLETION.md)
 
 M5 is approved and complete. The AEGIS master conversation accepted the end-to-end disaster recovery verification MVP. The `m5-complete` tag marks the approved commit. The native recovery lab copied exact historical snapshots into a separate SeaweedFS warehouse and verified them while the primary was offline. The clean control selected cut 4. Eight fault scenarios selected the older cut 2, three refused certification, and the interrupted search returned `SEARCH_INCOMPLETE`. Release remains HELD in every scenario. [M5 completion report](docs/M5_COMPLETION.md)
 

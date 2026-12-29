@@ -1,2 +1,5 @@
 # Preserve the supplied reference script byte for byte at checkout.
 lab/iceberg_restore_probe.py -text
+
+# Prometheus text exposition uses LF line endings on every checkout.
+benchmarks/results/*.prom text eol=lf

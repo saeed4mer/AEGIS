@@ -1,0 +1,651 @@
+{
+  "dashboard_uid": "aegis-operations",
+  "dashboards": 1,
+  "provisioned": true,
+  "queries_through_grafana": {
+    "aegis_source_evidence_cut": [
+      {
+        "metric": {
+          "__name__": "aegis_source_evidence_cut",
+          "instance": "127.0.0.1:9467",
+          "job": "aegis"
+        },
+        "value": [
+          1798516853.26,
+          "4"
+        ]
+      }
+    ],
+    "aegis_verified_cut": [
+      {
+        "metric": {
+          "__name__": "aegis_verified_cut",
+          "instance": "127.0.0.1:9467",
+          "job": "aegis"
+        },
+        "value": [
+          1798516853.529,
+          "4"
+        ]
+      }
+    ],
+    "aegis_active_manifest_cut": [
+      {
+        "metric": {
+          "__name__": "aegis_active_manifest_cut",
+          "instance": "127.0.0.1:9467",
+          "job": "aegis"
+        },
+        "value": [
+          1798516853.532,
+          "2"
+        ]
+      }
+    ],
+    "aegis_table_committed_cut": [
+      {
+        "metric": {
+          "__name__": "aegis_table_committed_cut",
+          "instance": "127.0.0.1:9467",
+          "job": "aegis",
+          "role": "headers"
+        },
+        "value": [
+          1798516853.543,
+          "4"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "aegis_table_committed_cut",
+          "instance": "127.0.0.1:9467",
+          "job": "aegis",
+          "role": "lines"
+        },
+        "value": [
+          1798516853.543,
+          "4"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "aegis_table_committed_cut",
+          "instance": "127.0.0.1:9467",
+          "job": "aegis",
+          "role": "tax"
+        },
+        "value": [
+          1798516853.543,
+          "4"
+        ]
+      }
+    ],
+    "aegis_recovery_gap_transactions": [
+      {
+        "metric": {
+          "__name__": "aegis_recovery_gap_transactions",
+          "instance": "127.0.0.1:9467",
+          "job": "aegis"
+        },
+        "value": [
+          1798516853.547,
+          "0"
+        ]
+      }
+    ],
+    "aegis_business_release_held": [
+      {
+        "metric": {
+          "__name__": "aegis_business_release_held",
+          "instance": "127.0.0.1:9467",
+          "job": "aegis"
+        },
+        "value": [
+          1798516853.551,
+          "1"
+        ]
+      }
+    ],
+    "aegis_pending_transactions_available": [
+      {
+        "metric": {
+          "__name__": "aegis_pending_transactions_available",
+          "instance": "127.0.0.1:9467",
+          "job": "aegis"
+        },
+        "value": [
+          1798516853.555,
+          "0"
+        ]
+      }
+    ],
+    "aegis_verification_reports": [
+      {
+        "metric": {
+          "__name__": "aegis_verification_reports",
+          "instance": "127.0.0.1:9467",
+          "job": "aegis",
+          "verdict": "VERIFIED"
+        },
+        "value": [
+          1798516853.56,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "aegis_verification_reports",
+          "instance": "127.0.0.1:9467",
+          "job": "aegis",
+          "verdict": "INVALID"
+        },
+        "value": [
+          1798516853.56,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "aegis_verification_reports",
+          "instance": "127.0.0.1:9467",
+          "job": "aegis",
+          "verdict": "UNVERIFIABLE"
+        },
+        "value": [
+          1798516853.56,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "aegis_verification_reports",
+          "instance": "127.0.0.1:9467",
+          "job": "aegis",
+          "verdict": "SEARCH_INCOMPLETE"
+        },
+        "value": [
+          1798516853.56,
+          "0"
+        ]
+      }
+    ],
+    "aegis_refusals": [
+      {
+        "metric": {
+          "__name__": "aegis_refusals",
+          "instance": "127.0.0.1:9467",
+          "job": "aegis",
+          "reason": "missing_or_damaged_evidence"
+        },
+        "value": [
+          1798516853.564,
+          "1"
+        ]
+      }
+    ],
+    "aegis_dead_letters": [
+      {
+        "metric": {
+          "__name__": "aegis_dead_letters",
+          "channel": "dlq",
+          "instance": "127.0.0.1:9467",
+          "job": "aegis"
+        },
+        "value": [
+          1798516853.568,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "aegis_dead_letters",
+          "channel": "quarantine",
+          "instance": "127.0.0.1:9467",
+          "job": "aegis"
+        },
+        "value": [
+          1798516853.568,
+          "0"
+        ]
+      }
+    ],
+    "aegis_replay_attempts": [
+      {
+        "metric": {
+          "__name__": "aegis_replay_attempts",
+          "instance": "127.0.0.1:9467",
+          "job": "aegis",
+          "status": "RUNNING"
+        },
+        "value": [
+          1798516853.572,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "aegis_replay_attempts",
+          "instance": "127.0.0.1:9467",
+          "job": "aegis",
+          "status": "VERIFIED"
+        },
+        "value": [
+          1798516853.572,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "aegis_replay_attempts",
+          "instance": "127.0.0.1:9467",
+          "job": "aegis",
+          "status": "REFUSED"
+        },
+        "value": [
+          1798516853.572,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "aegis_replay_attempts",
+          "instance": "127.0.0.1:9467",
+          "job": "aegis",
+          "status": "UNCERTAIN"
+        },
+        "value": [
+          1798516853.572,
+          "0"
+        ]
+      }
+    ],
+    "aegis_sink_commit_timestamp_seconds * 1000": [
+      {
+        "metric": {
+          "instance": "127.0.0.1:9467",
+          "job": "aegis"
+        },
+        "value": [
+          1798516853.576,
+          "1798516827864"
+        ]
+      }
+    ],
+    "aegis_candidate_search_seconds": [
+      {
+        "metric": {
+          "__name__": "aegis_candidate_search_seconds",
+          "instance": "127.0.0.1:9467",
+          "job": "aegis"
+        },
+        "value": [
+          1798516853.585,
+          "1.2505042999982834"
+        ]
+      }
+    ],
+    "aegis_verification_seconds": [
+      {
+        "metric": {
+          "__name__": "aegis_verification_seconds",
+          "instance": "127.0.0.1:9467",
+          "job": "aegis",
+          "phase": "restored"
+        },
+        "value": [
+          1798516853.588,
+          "1.2505042999982834"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "aegis_verification_seconds",
+          "instance": "127.0.0.1:9467",
+          "job": "aegis",
+          "phase": "repaired"
+        },
+        "value": [
+          1798516853.588,
+          "0.9485125000064727"
+        ]
+      }
+    ],
+    "aegis_recovery_execution_seconds": [
+      {
+        "metric": {
+          "__name__": "aegis_recovery_execution_seconds",
+          "instance": "127.0.0.1:9467",
+          "job": "aegis"
+        },
+        "value": [
+          1798516853.593,
+          "8.907249200012302"
+        ]
+      }
+    ],
+    "time() - aegis_observation_timestamp_seconds": [
+      {
+        "metric": {
+          "instance": "127.0.0.1:9467",
+          "job": "aegis",
+          "source": "assessment"
+        },
+        "value": [
+          1798516853.597,
+          "29741.235050678253"
+        ]
+      },
+      {
+        "metric": {
+          "instance": "127.0.0.1:9467",
+          "job": "aegis",
+          "source": "approval"
+        },
+        "value": [
+          1798516853.597,
+          "11.869304895401001"
+        ]
+      },
+      {
+        "metric": {
+          "instance": "127.0.0.1:9467",
+          "job": "aegis",
+          "source": "replay_report"
+        },
+        "value": [
+          1798516853.597,
+          "23.353741884231567"
+        ]
+      }
+    ],
+    "up{job=\"aegis\"}": [
+      {
+        "metric": {
+          "__name__": "up",
+          "instance": "127.0.0.1:9467",
+          "job": "aegis"
+        },
+        "value": [
+          1798516853.606,
+          "1"
+        ]
+      }
+    ],
+    "aegis_assessment_available": [
+      {
+        "metric": {
+          "__name__": "aegis_assessment_available",
+          "instance": "127.0.0.1:9467",
+          "job": "aegis"
+        },
+        "value": [
+          1798516854.002,
+          "1"
+        ]
+      }
+    ],
+    "aegis_ledger_available": [
+      {
+        "metric": {
+          "__name__": "aegis_ledger_available",
+          "instance": "127.0.0.1:9467",
+          "job": "aegis"
+        },
+        "value": [
+          1798516854.025,
+          "1"
+        ]
+      }
+    ]
+  },
+  "active_cut_samples": [
+    {
+      "metric": {
+        "__name__": "aegis_active_manifest_cut",
+        "instance": "127.0.0.1:9467",
+        "job": "aegis"
+      },
+      "values": [
+        [
+          1798516797.277,
+          "2"
+        ],
+        [
+          1798516798.277,
+          "2"
+        ],
+        [
+          1798516799.277,
+          "2"
+        ],
+        [
+          1798516800.277,
+          "2"
+        ],
+        [
+          1798516801.277,
+          "2"
+        ],
+        [
+          1798516802.277,
+          "2"
+        ],
+        [
+          1798516803.277,
+          "2"
+        ],
+        [
+          1798516804.277,
+          "2"
+        ],
+        [
+          1798516805.277,
+          "2"
+        ],
+        [
+          1798516806.277,
+          "2"
+        ],
+        [
+          1798516807.277,
+          "2"
+        ],
+        [
+          1798516808.277,
+          "2"
+        ],
+        [
+          1798516809.277,
+          "2"
+        ],
+        [
+          1798516810.277,
+          "2"
+        ],
+        [
+          1798516811.277,
+          "2"
+        ],
+        [
+          1798516812.277,
+          "2"
+        ],
+        [
+          1798516813.277,
+          "2"
+        ],
+        [
+          1798516814.277,
+          "2"
+        ],
+        [
+          1798516815.277,
+          "2"
+        ],
+        [
+          1798516816.277,
+          "2"
+        ],
+        [
+          1798516817.277,
+          "2"
+        ],
+        [
+          1798516818.277,
+          "2"
+        ],
+        [
+          1798516819.277,
+          "2"
+        ],
+        [
+          1798516820.277,
+          "2"
+        ],
+        [
+          1798516821.277,
+          "2"
+        ],
+        [
+          1798516822.277,
+          "2"
+        ],
+        [
+          1798516823.277,
+          "2"
+        ],
+        [
+          1798516824.277,
+          "2"
+        ],
+        [
+          1798516825.277,
+          "2"
+        ],
+        [
+          1798516826.277,
+          "2"
+        ],
+        [
+          1798516827.277,
+          "2"
+        ],
+        [
+          1798516828.277,
+          "2"
+        ],
+        [
+          1798516829.277,
+          "2"
+        ],
+        [
+          1798516830.277,
+          "2"
+        ],
+        [
+          1798516831.277,
+          "2"
+        ],
+        [
+          1798516832.277,
+          "2"
+        ],
+        [
+          1798516833.277,
+          "2"
+        ],
+        [
+          1798516834.277,
+          "2"
+        ],
+        [
+          1798516835.277,
+          "4"
+        ],
+        [
+          1798516836.277,
+          "4"
+        ],
+        [
+          1798516837.277,
+          "4"
+        ],
+        [
+          1798516838.277,
+          "4"
+        ],
+        [
+          1798516839.277,
+          "4"
+        ],
+        [
+          1798516840.277,
+          "4"
+        ],
+        [
+          1798516841.277,
+          "4"
+        ],
+        [
+          1798516842.277,
+          "2"
+        ],
+        [
+          1798516843.277,
+          "2"
+        ],
+        [
+          1798516844.277,
+          "2"
+        ],
+        [
+          1798516845.277,
+          "2"
+        ],
+        [
+          1798516846.277,
+          "2"
+        ],
+        [
+          1798516847.277,
+          "2"
+        ],
+        [
+          1798516848.277,
+          "2"
+        ],
+        [
+          1798516849.277,
+          "2"
+        ],
+        [
+          1798516850.277,
+          "2"
+        ],
+        [
+          1798516851.277,
+          "2"
+        ],
+        [
+          1798516852.277,
+          "2"
+        ],
+        [
+          1798516853.277,
+          "2"
+        ]
+      ]
+    }
+  ],
+  "prometheus_build": "3.17.0",
+  "grafana_build": "12.1.0",
+  "native_active_cuts": [
+    2,
+    4,
+    2
+  ],
+  "assessment_roles": [
+    "partial",
+    "missing-evidence"
+  ]
+}

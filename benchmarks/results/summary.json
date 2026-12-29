@@ -1,0 +1,1338 @@
+{
+  "config": {
+    "schema_version": 1,
+    "seed": 123,
+    "scales": [
+      1000,
+      10000
+    ],
+    "warmups": 1,
+    "repetitions": 30,
+    "native_objectives": {
+      "rto_seconds": 120,
+      "rpo_committed_transactions": 0
+    }
+  },
+  "python": "3.13.7",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
+  "packages": {
+    "numpy": "2.3.5",
+    "pyarrow": "25.0.0",
+    "pyiceberg": "0.12.0"
+  },
+  "cache": "Application scan cache disabled; OS cache uncontrolled",
+  "scales": [
+    {
+      "invoices": 1000,
+      "stored_fixture": {
+        "files": 132,
+        "bytes": 482886,
+        "parquet_files": 24
+      },
+      "bytes_read": null,
+      "process_lifetime_peak_rss_bytes": 124411904,
+      "summary": {
+        "A": {
+          "correctness": {
+            "scenarios": 10,
+            "incorrect_selection": 8,
+            "stale_selection": 0,
+            "search_incomplete": 0,
+            "unsafe_without_proof": 3,
+            "candidates": 14,
+            "known_valid": 7,
+            "false_accept": 6,
+            "false_reject": 0,
+            "unverifiable": 1,
+            "not_evaluated": 3,
+            "known_invalid": 6,
+            "known_unknown": 1,
+            "false_accept_rate": 1.0,
+            "false_reject_rate": 0.0
+          },
+          "by_scenario": {
+            "clean": {
+              "latency_seconds": {
+                "median": 0.021534699990297668,
+                "p95": 0.025355599995236844
+              },
+              "cpu_seconds": {
+                "median": 0.015625,
+                "p95": 0.03125
+              },
+              "search_seconds": {
+                "median": 0.02153119999275077,
+                "p95": 0.02535289997467771
+              },
+              "snapshot_read_seconds": {
+                "median": 0.021359950012993068,
+                "p95": 0.025165500002913177
+              }
+            },
+            "mixed": {
+              "latency_seconds": {
+                "median": 0.021445799982757308,
+                "p95": 0.022969899990130216
+              },
+              "cpu_seconds": {
+                "median": 0.015625,
+                "p95": 0.03125
+              },
+              "search_seconds": {
+                "median": 0.021442649987875484,
+                "p95": 0.022966699994867668
+              },
+              "snapshot_read_seconds": {
+                "median": 0.02128154998354148,
+                "p95": 0.022813299990957603
+              }
+            },
+            "line_swap": {
+              "latency_seconds": {
+                "median": 0.02084304999152664,
+                "p95": 0.02573260001372546
+              },
+              "cpu_seconds": {
+                "median": 0.03125,
+                "p95": 0.046875
+              },
+              "search_seconds": {
+                "median": 0.020840950004640035,
+                "p95": 0.025729899993166327
+              },
+              "snapshot_read_seconds": {
+                "median": 0.020674500017776154,
+                "p95": 0.025573200022336096
+              }
+            },
+            "consistent_swap": {
+              "latency_seconds": {
+                "median": 0.021636250006849878,
+                "p95": 0.02497850000509061
+              },
+              "cpu_seconds": {
+                "median": 0.015625,
+                "p95": 0.046875
+              },
+              "search_seconds": {
+                "median": 0.021634049990097992,
+                "p95": 0.024976299988338724
+              },
+              "snapshot_read_seconds": {
+                "median": 0.021477699978277087,
+                "p95": 0.02481689999694936
+              }
+            },
+            "omission": {
+              "latency_seconds": {
+                "median": 0.019251849997090176,
+                "p95": 0.0249177000077907
+              },
+              "cpu_seconds": {
+                "median": 0.015625,
+                "p95": 0.0625
+              },
+              "search_seconds": {
+                "median": 0.019249900011345744,
+                "p95": 0.024915499991038814
+              },
+              "snapshot_read_seconds": {
+                "median": 0.01911714997550007,
+                "p95": 0.024747899995418265
+              }
+            },
+            "missing_evidence": {
+              "latency_seconds": {
+                "median": 0.020696949999546632,
+                "p95": 0.02603479998651892
+              },
+              "cpu_seconds": {
+                "median": 0.015625,
+                "p95": 0.03125
+              },
+              "search_seconds": {
+                "median": 0.02069515000039246,
+                "p95": 0.026032299996586516
+              },
+              "snapshot_read_seconds": {
+                "median": 0.020520949998172,
+                "p95": 0.02587479999056086
+              }
+            },
+            "damaged_evidence": {
+              "latency_seconds": {
+                "median": 0.019461199990473688,
+                "p95": 0.027309800003422424
+              },
+              "cpu_seconds": {
+                "median": 0.0234375,
+                "p95": 0.03125
+              },
+              "search_seconds": {
+                "median": 0.019459250004729256,
+                "p95": 0.027308099990477785
+              },
+              "snapshot_read_seconds": {
+                "median": 0.0193184499948984,
+                "p95": 0.02714279998326674
+              }
+            },
+            "missing_snapshot": {
+              "latency_seconds": {
+                "median": 0.02544740001030732,
+                "p95": 0.037925400014501065
+              },
+              "cpu_seconds": {
+                "median": 0.03125,
+                "p95": 0.03125
+              },
+              "search_seconds": {
+                "median": 0.025445150007726625,
+                "p95": 0.03792350000003353
+              },
+              "snapshot_read_seconds": {
+                "median": 0.025289149998570792,
+                "p95": 0.037730999960331246
+              }
+            },
+            "fallback": {
+              "latency_seconds": {
+                "median": 0.019883250002749264,
+                "p95": 0.028926499973749742
+              },
+              "cpu_seconds": {
+                "median": 0.015625,
+                "p95": 0.03125
+              },
+              "search_seconds": {
+                "median": 0.019881149986758828,
+                "p95": 0.02892399998381734
+              },
+              "snapshot_read_seconds": {
+                "median": 0.019703199999639764,
+                "p95": 0.028733899991493672
+              }
+            },
+            "interrupted": {
+              "latency_seconds": {
+                "median": 0.01906825001060497,
+                "p95": 0.022819000005256385
+              },
+              "cpu_seconds": {
+                "median": 0.015625,
+                "p95": 0.03125
+              },
+              "search_seconds": {
+                "median": 0.019066299995756708,
+                "p95": 0.02281669998774305
+              },
+              "snapshot_read_seconds": {
+                "median": 0.018930949983769096,
+                "p95": 0.022653099993476644
+              }
+            }
+          }
+        },
+        "B": {
+          "correctness": {
+            "scenarios": 10,
+            "incorrect_selection": 6,
+            "stale_selection": 0,
+            "search_incomplete": 0,
+            "unsafe_without_proof": 2,
+            "candidates": 14,
+            "known_valid": 7,
+            "false_accept": 4,
+            "false_reject": 0,
+            "unverifiable": 1,
+            "not_evaluated": 2,
+            "known_invalid": 6,
+            "known_unknown": 1,
+            "false_accept_rate": 0.6666666666666666,
+            "false_reject_rate": 0.0
+          },
+          "by_scenario": {
+            "clean": {
+              "latency_seconds": {
+                "median": 0.042235449989675544,
+                "p95": 0.05964680001488887
+              },
+              "cpu_seconds": {
+                "median": 0.046875,
+                "p95": 0.0625
+              },
+              "search_seconds": {
+                "median": 0.04223320001619868,
+                "p95": 0.05964449999737553
+              },
+              "snapshot_read_seconds": {
+                "median": 0.021418550022644922,
+                "p95": 0.02636359998723492
+              }
+            },
+            "mixed": {
+              "latency_seconds": {
+                "median": 0.085067899999558,
+                "p95": 0.10062009998364374
+              },
+              "cpu_seconds": {
+                "median": 0.0859375,
+                "p95": 0.09375
+              },
+              "search_seconds": {
+                "median": 0.08506589999888092,
+                "p95": 0.10061800002586097
+              },
+              "snapshot_read_seconds": {
+                "median": 0.04341279997606762,
+                "p95": 0.04863169998861849
+              }
+            },
+            "line_swap": {
+              "latency_seconds": {
+                "median": 0.040976949996547773,
+                "p95": 0.05044099999940954
+              },
+              "cpu_seconds": {
+                "median": 0.046875,
+                "p95": 0.0625
+              },
+              "search_seconds": {
+                "median": 0.04097479999472853,
+                "p95": 0.05043869998189621
+              },
+              "snapshot_read_seconds": {
+                "median": 0.020671749982284382,
+                "p95": 0.022962499991990626
+              }
+            },
+            "consistent_swap": {
+              "latency_seconds": {
+                "median": 0.04131410000263713,
+                "p95": 0.04625559999840334
+              },
+              "cpu_seconds": {
+                "median": 0.046875,
+                "p95": 0.0625
+              },
+              "search_seconds": {
+                "median": 0.04131200000119861,
+                "p95": 0.046252000000094995
+              },
+              "snapshot_read_seconds": {
+                "median": 0.021369750014855526,
+                "p95": 0.02503030002117157
+              }
+            },
+            "omission": {
+              "latency_seconds": {
+                "median": 0.03788429999258369,
+                "p95": 0.05821570000262
+              },
+              "cpu_seconds": {
+                "median": 0.046875,
+                "p95": 0.0625
+              },
+              "search_seconds": {
+                "median": 0.037882449993048795,
+                "p95": 0.05821349998586811
+              },
+              "snapshot_read_seconds": {
+                "median": 0.020027750011649914,
+                "p95": 0.026684099982958287
+              }
+            },
+            "missing_evidence": {
+              "latency_seconds": {
+                "median": 0.03910959999484476,
+                "p95": 0.08085110000683926
+              },
+              "cpu_seconds": {
+                "median": 0.046875,
+                "p95": 0.046875
+              },
+              "search_seconds": {
+                "median": 0.039107799995690584,
+                "p95": 0.08084510001935996
+              },
+              "snapshot_read_seconds": {
+                "median": 0.019372650000150315,
+                "p95": 0.031006399978650734
+              }
+            },
+            "damaged_evidence": {
+              "latency_seconds": {
+                "median": 0.03727759998582769,
+                "p95": 0.04127459999290295
+              },
+              "cpu_seconds": {
+                "median": 0.03125,
+                "p95": 0.046875
+              },
+              "search_seconds": {
+                "median": 0.03727580001577735,
+                "p95": 0.04127270000753924
+              },
+              "snapshot_read_seconds": {
+                "median": 0.018838900010450743,
+                "p95": 0.02084039998590015
+              }
+            },
+            "missing_snapshot": {
+              "latency_seconds": {
+                "median": 0.044156999996630475,
+                "p95": 0.05790370001341216
+              },
+              "cpu_seconds": {
+                "median": 0.046875,
+                "p95": 0.0625
+              },
+              "search_seconds": {
+                "median": 0.044154799994430505,
+                "p95": 0.05789779999759048
+              },
+              "snapshot_read_seconds": {
+                "median": 0.025216950016329065,
+                "p95": 0.03593139999429695
+              }
+            },
+            "fallback": {
+              "latency_seconds": {
+                "median": 0.03690900000219699,
+                "p95": 0.06169669999508187
+              },
+              "cpu_seconds": {
+                "median": 0.046875,
+                "p95": 0.0625
+              },
+              "search_seconds": {
+                "median": 0.03690704998734873,
+                "p95": 0.06169240002054721
+              },
+              "snapshot_read_seconds": {
+                "median": 0.01894654998613987,
+                "p95": 0.02971380000235513
+              }
+            },
+            "interrupted": {
+              "latency_seconds": {
+                "median": 0.037312750006094575,
+                "p95": 0.03867410001112148
+              },
+              "cpu_seconds": {
+                "median": 0.03125,
+                "p95": 0.046875
+              },
+              "search_seconds": {
+                "median": 0.03731064999010414,
+                "p95": 0.038672299997415394
+              },
+              "snapshot_read_seconds": {
+                "median": 0.018386549985734746,
+                "p95": 0.020463199994992465
+              }
+            }
+          }
+        },
+        "C": {
+          "correctness": {
+            "scenarios": 10,
+            "incorrect_selection": 0,
+            "stale_selection": 0,
+            "search_incomplete": 1,
+            "unsafe_without_proof": 0,
+            "candidates": 14,
+            "known_valid": 7,
+            "false_accept": 0,
+            "false_reject": 0,
+            "unverifiable": 3,
+            "not_evaluated": 1,
+            "known_invalid": 6,
+            "known_unknown": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.0
+          },
+          "by_scenario": {
+            "clean": {
+              "latency_seconds": {
+                "median": 0.06383445000392385,
+                "p95": 0.07652859998052008
+              },
+              "cpu_seconds": {
+                "median": 0.0625,
+                "p95": 0.078125
+              },
+              "search_seconds": {
+                "median": 0.06379559999913909,
+                "p95": 0.0764527999854181
+              },
+              "snapshot_read_seconds": {
+                "median": 0.02098350001324434,
+                "p95": 0.024696600041352212
+              },
+              "evidence_comparison_seconds": {
+                "median": 0.002397949996520765,
+                "p95": 0.004185700003290549
+              }
+            },
+            "mixed": {
+              "latency_seconds": {
+                "median": 0.1275247499870602,
+                "p95": 0.15695299999788404
+              },
+              "cpu_seconds": {
+                "median": 0.125,
+                "p95": 0.15625
+              },
+              "search_seconds": {
+                "median": 0.12729215000581462,
+                "p95": 0.15668660000665113
+              },
+              "snapshot_read_seconds": {
+                "median": 0.043430999998236075,
+                "p95": 0.04663760002586059
+              },
+              "evidence_comparison_seconds": {
+                "median": 0.002437049988657236,
+                "p95": 0.003606499987654388
+              }
+            },
+            "line_swap": {
+              "latency_seconds": {
+                "median": 0.06392844999209046,
+                "p95": 0.07698750001145527
+              },
+              "cpu_seconds": {
+                "median": 0.0625,
+                "p95": 0.078125
+              },
+              "search_seconds": {
+                "median": 0.06388944998616353,
+                "p95": 0.07694830000400543
+              },
+              "snapshot_read_seconds": {
+                "median": 0.021266600000672042,
+                "p95": 0.024978899979032576
+              },
+              "evidence_comparison_seconds": {
+                "median": 0.002517600019928068,
+                "p95": 0.004689599998528138
+              }
+            },
+            "consistent_swap": {
+              "latency_seconds": {
+                "median": 0.06273059999512043,
+                "p95": 0.07637259998591617
+              },
+              "cpu_seconds": {
+                "median": 0.0625,
+                "p95": 0.078125
+              },
+              "search_seconds": {
+                "median": 0.06269185000564903,
+                "p95": 0.07633059998624958
+              },
+              "snapshot_read_seconds": {
+                "median": 0.021252299993648194,
+                "p95": 0.023024699999950826
+              },
+              "evidence_comparison_seconds": {
+                "median": 0.0026063499972224236,
+                "p95": 0.003648399986559525
+              }
+            },
+            "omission": {
+              "latency_seconds": {
+                "median": 0.05842084999312647,
+                "p95": 0.0831395999994129
+              },
+              "cpu_seconds": {
+                "median": 0.0625,
+                "p95": 0.078125
+              },
+              "search_seconds": {
+                "median": 0.05838355000014417,
+                "p95": 0.0831010999972932
+              },
+              "snapshot_read_seconds": {
+                "median": 0.019449400002486072,
+                "p95": 0.028478699998231605
+              },
+              "evidence_comparison_seconds": {
+                "median": 0.002421850003884174,
+                "p95": 0.004382999992230907
+              }
+            },
+            "missing_evidence": {
+              "latency_seconds": {
+                "median": 0.037148099989281036,
+                "p95": 0.06693800000357442
+              },
+              "cpu_seconds": {
+                "median": 0.046875,
+                "p95": 0.09375
+              },
+              "search_seconds": {
+                "median": 0.037107599986484274,
+                "p95": 0.06685120001202449
+              },
+              "snapshot_read_seconds": {
+                "median": 0.019614350007032044,
+                "p95": 0.044958200014662
+              },
+              "evidence_comparison_seconds": {
+                "median": 0.0,
+                "p95": 0.0
+              }
+            },
+            "damaged_evidence": {
+              "latency_seconds": {
+                "median": 0.05508164998900611,
+                "p95": 0.07712739999988116
+              },
+              "cpu_seconds": {
+                "median": 0.046875,
+                "p95": 0.078125
+              },
+              "search_seconds": {
+                "median": 0.05503040000621695,
+                "p95": 0.07708580000326037
+              },
+              "snapshot_read_seconds": {
+                "median": 0.019102349993772805,
+                "p95": 0.024911399988923222
+              },
+              "evidence_comparison_seconds": {
+                "median": 0.0,
+                "p95": 0.0
+              }
+            },
+            "missing_snapshot": {
+              "latency_seconds": {
+                "median": 0.09085224999580532,
+                "p95": 0.11619509998126887
+              },
+              "cpu_seconds": {
+                "median": 0.09375,
+                "p95": 0.125
+              },
+              "search_seconds": {
+                "median": 0.0908099500084063,
+                "p95": 0.11614669999107718
+              },
+              "snapshot_read_seconds": {
+                "median": 0.03265594998083543,
+                "p95": 0.03843630000483245
+              },
+              "evidence_comparison_seconds": {
+                "median": 0.0025499000039417297,
+                "p95": 0.0035881999938283116
+              }
+            },
+            "fallback": {
+              "latency_seconds": {
+                "median": 0.1153486000112025,
+                "p95": 0.16794680000748485
+              },
+              "cpu_seconds": {
+                "median": 0.109375,
+                "p95": 0.171875
+              },
+              "search_seconds": {
+                "median": 0.1153092500026105,
+                "p95": 0.16789599999901839
+              },
+              "snapshot_read_seconds": {
+                "median": 0.039075200009392574,
+                "p95": 0.05229809999582358
+              },
+              "evidence_comparison_seconds": {
+                "median": 0.004929650007397868,
+                "p95": 0.007122600014554337
+              }
+            },
+            "interrupted": {
+              "latency_seconds": {
+                "median": 0.058735849990625866,
+                "p95": 0.07442560000345111
+              },
+              "cpu_seconds": {
+                "median": 0.0625,
+                "p95": 0.078125
+              },
+              "search_seconds": {
+                "median": 0.05870120000327006,
+                "p95": 0.07438909998745658
+              },
+              "snapshot_read_seconds": {
+                "median": 0.01926165001350455,
+                "p95": 0.02318699995521456
+              },
+              "evidence_comparison_seconds": {
+                "median": 0.002459750001435168,
+                "p95": 0.0027953999815508723
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "invoices": 10000,
+      "stored_fixture": {
+        "files": 132,
+        "bytes": 2260450,
+        "parquet_files": 24
+      },
+      "bytes_read": null,
+      "process_lifetime_peak_rss_bytes": 159387648,
+      "summary": {
+        "A": {
+          "correctness": {
+            "scenarios": 10,
+            "incorrect_selection": 8,
+            "stale_selection": 0,
+            "search_incomplete": 0,
+            "unsafe_without_proof": 3,
+            "candidates": 14,
+            "known_valid": 7,
+            "false_accept": 6,
+            "false_reject": 0,
+            "unverifiable": 1,
+            "not_evaluated": 3,
+            "known_invalid": 6,
+            "known_unknown": 1,
+            "false_accept_rate": 1.0,
+            "false_reject_rate": 0.0
+          },
+          "by_scenario": {
+            "clean": {
+              "latency_seconds": {
+                "median": 0.021761450014309958,
+                "p95": 0.04276350000873208
+              },
+              "cpu_seconds": {
+                "median": 0.03125,
+                "p95": 0.0625
+              },
+              "search_seconds": {
+                "median": 0.021759450013632886,
+                "p95": 0.04275950000737794
+              },
+              "snapshot_read_seconds": {
+                "median": 0.021593800018308684,
+                "p95": 0.0424349999811966
+              }
+            },
+            "mixed": {
+              "latency_seconds": {
+                "median": 0.026708150006015785,
+                "p95": 0.05216110000037588
+              },
+              "cpu_seconds": {
+                "median": 0.03125,
+                "p95": 0.0625
+              },
+              "search_seconds": {
+                "median": 0.026704899995820597,
+                "p95": 0.05215109998243861
+              },
+              "snapshot_read_seconds": {
+                "median": 0.02649194997502491,
+                "p95": 0.05180890005431138
+              }
+            },
+            "line_swap": {
+              "latency_seconds": {
+                "median": 0.01930615000310354,
+                "p95": 0.026711200014688075
+              },
+              "cpu_seconds": {
+                "median": 0.015625,
+                "p95": 0.046875
+              },
+              "search_seconds": {
+                "median": 0.019304250003187917,
+                "p95": 0.026707900018664077
+              },
+              "snapshot_read_seconds": {
+                "median": 0.019139500000164844,
+                "p95": 0.026463499991223216
+              }
+            },
+            "consistent_swap": {
+              "latency_seconds": {
+                "median": 0.020810500005609356,
+                "p95": 0.03130729999975301
+              },
+              "cpu_seconds": {
+                "median": 0.03125,
+                "p95": 0.046875
+              },
+              "search_seconds": {
+                "median": 0.020808249988476746,
+                "p95": 0.03130489998147823
+              },
+              "snapshot_read_seconds": {
+                "median": 0.020625300021492876,
+                "p95": 0.03103080001892522
+              }
+            },
+            "omission": {
+              "latency_seconds": {
+                "median": 0.021153249996132217,
+                "p95": 0.027979000005871058
+              },
+              "cpu_seconds": {
+                "median": 0.015625,
+                "p95": 0.03125
+              },
+              "search_seconds": {
+                "median": 0.02115149999735877,
+                "p95": 0.02797719999216497
+              },
+              "snapshot_read_seconds": {
+                "median": 0.0209358000283828,
+                "p95": 0.027701799961505458
+              }
+            },
+            "missing_evidence": {
+              "latency_seconds": {
+                "median": 0.020529350003926083,
+                "p95": 0.028398700000252575
+              },
+              "cpu_seconds": {
+                "median": 0.015625,
+                "p95": 0.03125
+              },
+              "search_seconds": {
+                "median": 0.02052765000553336,
+                "p95": 0.02839520000270568
+              },
+              "snapshot_read_seconds": {
+                "median": 0.020300599979236722,
+                "p95": 0.028114600019762293
+              }
+            },
+            "damaged_evidence": {
+              "latency_seconds": {
+                "median": 0.021564750000834465,
+                "p95": 0.03392600000370294
+              },
+              "cpu_seconds": {
+                "median": 0.03125,
+                "p95": 0.046875
+              },
+              "search_seconds": {
+                "median": 0.021562800015090033,
+                "p95": 0.033923700015293434
+              },
+              "snapshot_read_seconds": {
+                "median": 0.021385949992691167,
+                "p95": 0.03362829997786321
+              }
+            },
+            "missing_snapshot": {
+              "latency_seconds": {
+                "median": 0.04643824999220669,
+                "p95": 0.08444269999745302
+              },
+              "cpu_seconds": {
+                "median": 0.046875,
+                "p95": 0.078125
+              },
+              "search_seconds": {
+                "median": 0.046435700001893565,
+                "p95": 0.08443869999609888
+              },
+              "snapshot_read_seconds": {
+                "median": 0.04613230001996271,
+                "p95": 0.0841379999765195
+              }
+            },
+            "fallback": {
+              "latency_seconds": {
+                "median": 0.022919949988136068,
+                "p95": 0.07156800001394004
+              },
+              "cpu_seconds": {
+                "median": 0.03125,
+                "p95": 0.078125
+              },
+              "search_seconds": {
+                "median": 0.02291759999934584,
+                "p95": 0.07156409998424351
+              },
+              "snapshot_read_seconds": {
+                "median": 0.02274415000283625,
+                "p95": 0.07116819999646395
+              }
+            },
+            "interrupted": {
+              "latency_seconds": {
+                "median": 0.01930690000881441,
+                "p95": 0.03704140000627376
+              },
+              "cpu_seconds": {
+                "median": 0.015625,
+                "p95": 0.046875
+              },
+              "search_seconds": {
+                "median": 0.019304949993966147,
+                "p95": 0.03703879998647608
+              },
+              "snapshot_read_seconds": {
+                "median": 0.01914679998299107,
+                "p95": 0.03675070000463165
+              }
+            }
+          }
+        },
+        "B": {
+          "correctness": {
+            "scenarios": 10,
+            "incorrect_selection": 6,
+            "stale_selection": 0,
+            "search_incomplete": 0,
+            "unsafe_without_proof": 2,
+            "candidates": 14,
+            "known_valid": 7,
+            "false_accept": 4,
+            "false_reject": 0,
+            "unverifiable": 1,
+            "not_evaluated": 2,
+            "known_invalid": 6,
+            "known_unknown": 1,
+            "false_accept_rate": 0.6666666666666666,
+            "false_reject_rate": 0.0
+          },
+          "by_scenario": {
+            "clean": {
+              "latency_seconds": {
+                "median": 0.21944329999678303,
+                "p95": 0.5598021000041626
+              },
+              "cpu_seconds": {
+                "median": 0.2265625,
+                "p95": 0.546875
+              },
+              "search_seconds": {
+                "median": 0.2194409500079928,
+                "p95": 0.5597994000127073
+              },
+              "snapshot_read_seconds": {
+                "median": 0.02293909997388255,
+                "p95": 0.0419547000201419
+              }
+            },
+            "mixed": {
+              "latency_seconds": {
+                "median": 0.5905448999983491,
+                "p95": 1.0505003000143915
+              },
+              "cpu_seconds": {
+                "median": 0.578125,
+                "p95": 0.90625
+              },
+              "search_seconds": {
+                "median": 0.5905402500065975,
+                "p95": 1.0504898999934085
+              },
+              "snapshot_read_seconds": {
+                "median": 0.05264229998283554,
+                "p95": 0.09831089994986542
+              }
+            },
+            "line_swap": {
+              "latency_seconds": {
+                "median": 0.19953830001759343,
+                "p95": 0.2489276999840513
+              },
+              "cpu_seconds": {
+                "median": 0.203125,
+                "p95": 0.234375
+              },
+              "search_seconds": {
+                "median": 0.19953564999741502,
+                "p95": 0.24892440001713112
+              },
+              "snapshot_read_seconds": {
+                "median": 0.018917350011179224,
+                "p95": 0.03088839995325543
+              }
+            },
+            "consistent_swap": {
+              "latency_seconds": {
+                "median": 0.21357010000792798,
+                "p95": 0.28028410000842996
+              },
+              "cpu_seconds": {
+                "median": 0.21875,
+                "p95": 0.265625
+              },
+              "search_seconds": {
+                "median": 0.21356760000344366,
+                "p95": 0.2802821999939624
+              },
+              "snapshot_read_seconds": {
+                "median": 0.020063149990164675,
+                "p95": 0.02693980000913143
+              }
+            },
+            "omission": {
+              "latency_seconds": {
+                "median": 0.21632095001405105,
+                "p95": 0.3555966000130866
+              },
+              "cpu_seconds": {
+                "median": 0.21875,
+                "p95": 0.359375
+              },
+              "search_seconds": {
+                "median": 0.2163188499980606,
+                "p95": 0.355593799991766
+              },
+              "snapshot_read_seconds": {
+                "median": 0.020851349996519275,
+                "p95": 0.02890050003770739
+              }
+            },
+            "missing_evidence": {
+              "latency_seconds": {
+                "median": 0.21188349998556077,
+                "p95": 0.25469289999455214
+              },
+              "cpu_seconds": {
+                "median": 0.203125,
+                "p95": 0.265625
+              },
+              "search_seconds": {
+                "median": 0.21188150001398753,
+                "p95": 0.254690900008427
+              },
+              "snapshot_read_seconds": {
+                "median": 0.02065004999167286,
+                "p95": 0.021952700015390292
+              }
+            },
+            "damaged_evidence": {
+              "latency_seconds": {
+                "median": 0.21508744999300689,
+                "p95": 0.340348300000187
+              },
+              "cpu_seconds": {
+                "median": 0.21875,
+                "p95": 0.328125
+              },
+              "search_seconds": {
+                "median": 0.2150856499938527,
+                "p95": 0.34034490000340156
+              },
+              "snapshot_read_seconds": {
+                "median": 0.021201600015047006,
+                "p95": 0.031883399991784245
+              }
+            },
+            "missing_snapshot": {
+              "latency_seconds": {
+                "median": 0.3475639500102261,
+                "p95": 0.7887078000057954
+              },
+              "cpu_seconds": {
+                "median": 0.34375,
+                "p95": 0.546875
+              },
+              "search_seconds": {
+                "median": 0.3475613499904284,
+                "p95": 0.7887047000112943
+              },
+              "snapshot_read_seconds": {
+                "median": 0.04435205001209397,
+                "p95": 0.07099450001260266
+              }
+            },
+            "fallback": {
+              "latency_seconds": {
+                "median": 0.3043667000019923,
+                "p95": 0.7729173999978229
+              },
+              "cpu_seconds": {
+                "median": 0.296875,
+                "p95": 0.515625
+              },
+              "search_seconds": {
+                "median": 0.3043644999997923,
+                "p95": 0.7729129000217654
+              },
+              "snapshot_read_seconds": {
+                "median": 0.026805699977558106,
+                "p95": 0.0841260000015609
+              }
+            },
+            "interrupted": {
+              "latency_seconds": {
+                "median": 0.20601715000520926,
+                "p95": 0.42169379998813383
+              },
+              "cpu_seconds": {
+                "median": 0.203125,
+                "p95": 0.4375
+              },
+              "search_seconds": {
+                "median": 0.206015199990361,
+                "p95": 0.42169069999363273
+              },
+              "snapshot_read_seconds": {
+                "median": 0.01946239999961108,
+                "p95": 0.03578920001746155
+              }
+            }
+          }
+        },
+        "C": {
+          "correctness": {
+            "scenarios": 10,
+            "incorrect_selection": 0,
+            "stale_selection": 0,
+            "search_incomplete": 1,
+            "unsafe_without_proof": 0,
+            "candidates": 14,
+            "known_valid": 7,
+            "false_accept": 0,
+            "false_reject": 0,
+            "unverifiable": 3,
+            "not_evaluated": 1,
+            "known_invalid": 6,
+            "known_unknown": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.0
+          },
+          "by_scenario": {
+            "clean": {
+              "latency_seconds": {
+                "median": 0.48067140000057407,
+                "p95": 1.110910799994599
+              },
+              "cpu_seconds": {
+                "median": 0.5,
+                "p95": 1.03125
+              },
+              "search_seconds": {
+                "median": 0.4806125000031898,
+                "p95": 1.1108445000136271
+              },
+              "snapshot_read_seconds": {
+                "median": 0.023126400032197125,
+                "p95": 0.04922289997921325
+              },
+              "evidence_comparison_seconds": {
+                "median": 0.03087815000617411,
+                "p95": 0.07454899998265319
+              }
+            },
+            "mixed": {
+              "latency_seconds": {
+                "median": 1.082776150011341,
+                "p95": 1.685499199986225
+              },
+              "cpu_seconds": {
+                "median": 1.046875,
+                "p95": 1.609375
+              },
+              "search_seconds": {
+                "median": 1.0803014500124846,
+                "p95": 1.6812397000030614
+              },
+              "snapshot_read_seconds": {
+                "median": 0.05285819999699015,
+                "p95": 0.10075069995946251
+              },
+              "evidence_comparison_seconds": {
+                "median": 0.03377734999230597,
+                "p95": 0.07096280000405386
+              }
+            },
+            "line_swap": {
+              "latency_seconds": {
+                "median": 0.3964853000070434,
+                "p95": 0.4313028000178747
+              },
+              "cpu_seconds": {
+                "median": 0.40625,
+                "p95": 0.4375
+              },
+              "search_seconds": {
+                "median": 0.3964424500009045,
+                "p95": 0.43125289998715743
+              },
+              "snapshot_read_seconds": {
+                "median": 0.01921125000808388,
+                "p95": 0.02555920000304468
+              },
+              "evidence_comparison_seconds": {
+                "median": 0.027527099999133497,
+                "p95": 0.03769530000863597
+              }
+            },
+            "consistent_swap": {
+              "latency_seconds": {
+                "median": 0.42869520001113415,
+                "p95": 0.5201594999816734
+              },
+              "cpu_seconds": {
+                "median": 0.4296875,
+                "p95": 0.515625
+              },
+              "search_seconds": {
+                "median": 0.42864739999640733,
+                "p95": 0.5201081999985036
+              },
+              "snapshot_read_seconds": {
+                "median": 0.020402599999215454,
+                "p95": 0.023418600001605228
+              },
+              "evidence_comparison_seconds": {
+                "median": 0.029184749990236014,
+                "p95": 0.03689439999288879
+              }
+            },
+            "omission": {
+              "latency_seconds": {
+                "median": 0.44182395000825636,
+                "p95": 0.7767733000218868
+              },
+              "cpu_seconds": {
+                "median": 0.4453125,
+                "p95": 0.78125
+              },
+              "search_seconds": {
+                "median": 0.4417782999953488,
+                "p95": 0.7767071999842301
+              },
+              "snapshot_read_seconds": {
+                "median": 0.02111734998470638,
+                "p95": 0.030029800022020936
+              },
+              "evidence_comparison_seconds": {
+                "median": 0.030822900007478893,
+                "p95": 0.04913570001372136
+              }
+            },
+            "missing_evidence": {
+              "latency_seconds": {
+                "median": 0.2035285999882035,
+                "p95": 0.23603220001677983
+              },
+              "cpu_seconds": {
+                "median": 0.203125,
+                "p95": 0.234375
+              },
+              "search_seconds": {
+                "median": 0.20348270000249613,
+                "p95": 0.23598080000374466
+              },
+              "snapshot_read_seconds": {
+                "median": 0.020310050022089854,
+                "p95": 0.023454900016076863
+              },
+              "evidence_comparison_seconds": {
+                "median": 0.0,
+                "p95": 0.0
+              }
+            },
+            "damaged_evidence": {
+              "latency_seconds": {
+                "median": 0.408301899995422,
+                "p95": 0.7055969000211917
+              },
+              "cpu_seconds": {
+                "median": 0.40625,
+                "p95": 0.703125
+              },
+              "search_seconds": {
+                "median": 0.40826310000556987,
+                "p95": 0.7055413000052795
+              },
+              "snapshot_read_seconds": {
+                "median": 0.020851700028288178,
+                "p95": 0.03248549997806549
+              },
+              "evidence_comparison_seconds": {
+                "median": 0.0,
+                "p95": 0.0
+              }
+            },
+            "missing_snapshot": {
+              "latency_seconds": {
+                "median": 1.035323200005223,
+                "p95": 2.1107072999875527
+              },
+              "cpu_seconds": {
+                "median": 1.0078125,
+                "p95": 1.609375
+              },
+              "search_seconds": {
+                "median": 1.035250549990451,
+                "p95": 2.110634700016817
+              },
+              "snapshot_read_seconds": {
+                "median": 0.05171074999088887,
+                "p95": 0.09707890002755448
+              },
+              "evidence_comparison_seconds": {
+                "median": 0.053705149999586865,
+                "p95": 0.09329360001720488
+              }
+            },
+            "fallback": {
+              "latency_seconds": {
+                "median": 1.128833199996734,
+                "p95": 3.1870485999970697
+              },
+              "cpu_seconds": {
+                "median": 1.109375,
+                "p95": 2.5625
+              },
+              "search_seconds": {
+                "median": 1.1287809000059497,
+                "p95": 3.1869507000083104
+              },
+              "snapshot_read_seconds": {
+                "median": 0.050625000018044375,
+                "p95": 0.13594150001881644
+              },
+              "evidence_comparison_seconds": {
+                "median": 0.07843084998603445,
+                "p95": 0.2812887000036426
+              }
+            },
+            "interrupted": {
+              "latency_seconds": {
+                "median": 0.4001439500134438,
+                "p95": 0.9084351999917999
+              },
+              "cpu_seconds": {
+                "median": 0.40625,
+                "p95": 0.875
+              },
+              "search_seconds": {
+                "median": 0.40010140000958927,
+                "p95": 0.9083812999888323
+              },
+              "snapshot_read_seconds": {
+                "median": 0.01937924996309448,
+                "p95": 0.0293505999725312
+              },
+              "evidence_comparison_seconds": {
+                "median": 0.02854380001372192,
+                "p95": 0.06199620000552386
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "failures": []
+}

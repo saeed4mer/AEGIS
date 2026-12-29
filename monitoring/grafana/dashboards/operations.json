@@ -1,0 +1,751 @@
+{
+  "uid": "aegis-operations",
+  "title": "AEGIS recovery operations",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "tags": [
+    "AEGIS"
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Independent source evidence",
+      "description": "Highest contiguous sequence validated in the configured M5 assessment.",
+      "datasource": {
+        "uid": "aegis-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "datasource": {
+            "uid": "aegis-prometheus",
+            "type": "prometheus"
+          },
+          "expr": "aegis_source_evidence_cut",
+          "refId": "A",
+          "legendFormat": "Evidence cut",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown",
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Verified and active read cuts",
+      "description": "Independent verification can advance before the operator activates the read-only manifest. Rollback only switches the active pointer.",
+      "datasource": {
+        "uid": "aegis-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 8,
+        "y": 0
+      },
+      "targets": [
+        {
+          "datasource": {
+            "uid": "aegis-prometheus",
+            "type": "prometheus"
+          },
+          "expr": "aegis_verified_cut",
+          "refId": "A",
+          "legendFormat": "Verified",
+          "instant": false,
+          "range": true
+        },
+        {
+          "datasource": {
+            "uid": "aegis-prometheus",
+            "type": "prometheus"
+          },
+          "expr": "aegis_active_manifest_cut",
+          "refId": "B",
+          "legendFormat": "Approved read cut",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown",
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Per-table verified progress",
+      "description": "Proven coverage of each exact Iceberg table snapshot, scoped to the selected verified point.",
+      "datasource": {
+        "uid": "aegis-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 16,
+        "y": 0
+      },
+      "targets": [
+        {
+          "datasource": {
+            "uid": "aegis-prometheus",
+            "type": "prometheus"
+          },
+          "expr": "aegis_table_committed_cut",
+          "refId": "A",
+          "legendFormat": "{{role}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown",
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Known unrecovered transactions",
+      "description": "Attested source head minus latest independently verified cut.",
+      "datasource": {
+        "uid": "aegis-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 0,
+        "y": 6
+      },
+      "targets": [
+        {
+          "datasource": {
+            "uid": "aegis-prometheus",
+            "type": "prometheus"
+          },
+          "expr": "aegis_recovery_gap_transactions",
+          "refId": "A",
+          "legendFormat": "Transactions",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown",
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Business release",
+      "description": "Approval changes the read manifest. Business release remains held.",
+      "datasource": {
+        "uid": "aegis-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 8,
+        "y": 6
+      },
+      "targets": [
+        {
+          "datasource": {
+            "uid": "aegis-prometheus",
+            "type": "prometheus"
+          },
+          "expr": "aegis_business_release_held",
+          "refId": "A",
+          "legendFormat": "Release",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Unexpected state",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "HELD",
+                  "color": "orange"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Flink pending transactions",
+      "description": "The offline drill has no live Flink pending-state observation.",
+      "datasource": {
+        "uid": "aegis-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 16,
+        "y": 6
+      },
+      "targets": [
+        {
+          "datasource": {
+            "uid": "aegis-prometheus",
+            "type": "prometheus"
+          },
+          "expr": "aegis_pending_transactions_available",
+          "refId": "A",
+          "legendFormat": "Pending state",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Unavailable",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Verifications and refusals",
+      "description": "Counts of retained assessment and replay reports in this scope.",
+      "datasource": {
+        "uid": "aegis-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 0,
+        "y": 12
+      },
+      "targets": [
+        {
+          "datasource": {
+            "uid": "aegis-prometheus",
+            "type": "prometheus"
+          },
+          "expr": "aegis_verification_reports",
+          "refId": "A",
+          "legendFormat": "{{verdict}}",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": {
+            "uid": "aegis-prometheus",
+            "type": "prometheus"
+          },
+          "expr": "aegis_refusals",
+          "refId": "B",
+          "legendFormat": "{{reason}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown",
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Dead letters and replay",
+      "description": "Captured closed-window records and persisted replay attempts.",
+      "datasource": {
+        "uid": "aegis-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 8,
+        "y": 12
+      },
+      "targets": [
+        {
+          "datasource": {
+            "uid": "aegis-prometheus",
+            "type": "prometheus"
+          },
+          "expr": "aegis_dead_letters",
+          "refId": "A",
+          "legendFormat": "{{channel}}",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": {
+            "uid": "aegis-prometheus",
+            "type": "prometheus"
+          },
+          "expr": "aegis_replay_attempts",
+          "refId": "B",
+          "legendFormat": "Replay {{status}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown",
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 9,
+      "type": "stat",
+      "title": "Last observed repair commit",
+      "description": "Actual timestamp of the newest exact repaired snapshot observed by the drill. Unknown if there is no matching observation.",
+      "datasource": {
+        "uid": "aegis-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 16,
+        "y": 12
+      },
+      "targets": [
+        {
+          "datasource": {
+            "uid": "aegis-prometheus",
+            "type": "prometheus"
+          },
+          "expr": "aegis_sink_commit_timestamp_seconds * 1000",
+          "refId": "A",
+          "legendFormat": "Iceberg commit",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeAsIso",
+          "noValue": "Unknown",
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 10,
+      "type": "stat",
+      "title": "Search, verification and replay time",
+      "description": "Search includes frontier and advice. Replay includes post-repair verification.",
+      "datasource": {
+        "uid": "aegis-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 0,
+        "y": 18
+      },
+      "targets": [
+        {
+          "datasource": {
+            "uid": "aegis-prometheus",
+            "type": "prometheus"
+          },
+          "expr": "aegis_candidate_search_seconds",
+          "refId": "A",
+          "legendFormat": "Candidate search",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": {
+            "uid": "aegis-prometheus",
+            "type": "prometheus"
+          },
+          "expr": "aegis_verification_seconds",
+          "refId": "B",
+          "legendFormat": "Verify {{phase}}",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": {
+            "uid": "aegis-prometheus",
+            "type": "prometheus"
+          },
+          "expr": "aegis_recovery_execution_seconds",
+          "refId": "C",
+          "legendFormat": "Replay",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "Unknown",
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 11,
+      "type": "stat",
+      "title": "Artifact age",
+      "description": "Wall-clock age of the underlying artifacts. Old evidence remains historical even when the exporter is up.",
+      "datasource": {
+        "uid": "aegis-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 8,
+        "y": 18
+      },
+      "targets": [
+        {
+          "datasource": {
+            "uid": "aegis-prometheus",
+            "type": "prometheus"
+          },
+          "expr": "time() - aegis_observation_timestamp_seconds",
+          "refId": "A",
+          "legendFormat": "{{source}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "Unknown",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 300
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 12,
+      "type": "stat",
+      "title": "Exporter and artifact availability",
+      "description": "Scrape health and readable artifact state. A missing report or ledger cannot provide measured values.",
+      "datasource": {
+        "uid": "aegis-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 16,
+        "y": 18
+      },
+      "targets": [
+        {
+          "datasource": {
+            "uid": "aegis-prometheus",
+            "type": "prometheus"
+          },
+          "expr": "up{job=\"aegis\"}",
+          "refId": "A",
+          "legendFormat": "Exporter",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": {
+            "uid": "aegis-prometheus",
+            "type": "prometheus"
+          },
+          "expr": "aegis_assessment_available",
+          "refId": "B",
+          "legendFormat": "Assessment",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": {
+            "uid": "aegis-prometheus",
+            "type": "prometheus"
+          },
+          "expr": "aegis_ledger_available",
+          "refId": "C",
+          "legendFormat": "Ledger",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Unavailable",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Available",
+                  "color": "green"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none"
+      }
+    }
+  ],
+  "links": [
+    {
+      "title": "Detailed reports under the operator’s workspace",
+      "type": "link",
+      "url": "https://github.com/saeed4mer/AEGIS/blob/main/docs/M7_OPERATIONS.md#monitoring",
+      "targetBlank": true
+    }
+  ]
+}
