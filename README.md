@@ -1,6 +1,8 @@
 # Project AEGIS
 
-The [independent M7 audit](docs/FINAL_TECHNICAL_AUDIT.md) failed. [Remediation evidence and pending checks](docs/AUDIT_REMEDIATION.md) are available for review. Business writes remain held pending a separate release decision. Use new recovery workspaces and revalidate legacy selections before relying on them.
+**Project accepted — PASS WITH LIMITATIONS (93/100).** The [independent re-audit](docs/FINAL_REAUDIT.md) closed all eight findings from the [original audit](docs/FINAL_TECHNICAL_AUDIT.md) after [remediation](docs/AUDIT_REMEDIATION.md). The independently audited implementation is `5d25ff430ae9b541d20d9a1f3d5b9792fb228b34`.
+
+Acceptance covers a local recovery lab using synthetic data. **Business release remains HELD.** For legacy selections, use a fresh recovery workspace, verify the target again and obtain explicit approval for a schema-2 read-only manifest.
 
 A UAE-inspired synthetic invoice warehouse can come back with matching row counts and totals while the wrong amounts are assigned to individual invoices. In the original experiment, all 216 Iceberg restore combinations passed the aggregate checks and 210 contained invoice-level inconsistencies. The V6/V5/V6 restore preserved AED 1,050,525.00 while 999 of 1,000 invoices failed reconciliation. The recovery search chose V5 and selected the correct fallback in all 216 combinations.
 
@@ -24,7 +26,9 @@ $benchmark = "runs/m7-$([guid]::NewGuid().ToString('N'))"
 & .venv/Scripts/python.exe -m lab.m7_benchmark --output "$benchmark/results.json"
 ```
 
-The GitHub workflow targets the preserved probe, portable tests including PostgreSQL, and artifact validation. Both M7 runs failed at PostgreSQL initialization. Hosted remediation confirmation is pending. The full native Kafka, Flink, Iceberg and recovery drills run separately. The three storage instances share a single laptop and disk. Verification depends on retained evidence, closed input boundaries and access to the exact pinned snapshot objects. Loss of that host, missing proof and expired snapshots remain limits on recovery.
+[GitHub Actions passed on the audited commit](https://github.com/saeed4mer/AEGIS/actions/runs/52539074055/job/162551851603). The hosted workflow ran the original probe, portable tests including PostgreSQL, and artifact and configuration checks. It explicitly skips five native integration tests. The independent local run passed all 67 regression tests with no skips, plus a separate native permissions test.
+
+The full native Kafka, Flink, Iceberg and recovery drills run separately. The three storage instances share a single laptop and disk. Verification depends on retained evidence, closed input boundaries and access to the exact pinned snapshot objects. Loss of that host, missing proof and expired snapshots remain limits on recovery.
 
 ## Run M6 controlled recovery
 
