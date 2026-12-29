@@ -95,7 +95,7 @@ def redrive(run, tools, pg_bin):
             for topic in lab.topics:
                 actual = records(lab, lab.prefix, topic.removeprefix(lab.prefix + "."))
                 expected = [(row["key"], row["value"]) for row in [*buffered, missing] if row["topic"] == topic]
-                require([(entry["key"], entry["body"]) for entry in actual] == expected * 2,
+                require([(json.loads(entry["key"]), entry["body"]) for entry in actual] == expected * 2,
                         f"Isolated redrive input differs from the two recorded deliveries on {topic}")
                 isolated_input.extend(actual)
             immutable(root / "resolution.json", {"resolution": proof, "retained_revision": retained,
