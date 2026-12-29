@@ -17,7 +17,11 @@ class RestoreProbeTests(unittest.TestCase):
         with redirect_stdout(output), patch.object(
             probe, "read_snapshot", wraps=probe.read_snapshot
         ) as read_snapshot:
-            probe.run(warehouse)
+            try:
+                probe.run(warehouse)
+            finally:
+                if read_snapshot.call_args:
+                    cls.addClassCleanup(read_snapshot.call_args.args[0].engine.dispose)
         cls.output_lines = output.getvalue().splitlines()
         cls.snapshot_reads = [call.args for call in read_snapshot.call_args_list]
 

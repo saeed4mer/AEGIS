@@ -95,6 +95,14 @@ All 50 tests passed in 294.386 seconds with both integration roots enabled. The 
 
 During finalization, Windows reused a stopped Flink PID for Microsoft Edge. The isolation check now tests the tracked PIDs for the Java executable used by the approved Flink workers. All 11 M5 checks passed again after the correction. The final native redrive rerun verified both actual Kafka input deliveries and finished in 44.39 seconds. It emitted one logical revision and held the conflicting boundary. The focused rerun passed nine checks. The native Iceberg test used the full-suite run. `runs/m6-native-01/redrive-final.json` identifies the final redrive artifacts.
 
+## Milestone closure
+
+The closure run passed all 50 tests in 254.892 seconds with zero failures and zero skips. It used `runs/m5-full-03` for the M5 integration cases and `runs/m6-native-01/redrive-25d034c5e260494280a2dc7a94a39a84` for the final native Flink redrive. The native Iceberg replay, interruption, corruption refusal and manifest rollback test also passed. The full output is in `runs/m6-native-01/final-regression.log`.
+
+The closure run reproduced the SQLite connection warning. Running the two M0 probe tests alone reproduced it again. Their test fixture retained the PyIceberg catalog created by the probe, so class cleanup now disposes its SQLAlchemy engine before removing the temporary warehouse. Both affected tests then passed in 7.490 seconds with `ResourceWarning` reporting and allocation tracing enabled, with no warning emitted. The cleanup changes only the regression fixture. The original probe still matches its M0 commit byte for byte and independently passed all 216 availability combinations. The diagnostic and confirmation logs are `sqlite-warning-diagnostic.log`, `sqlite-warning-fixed.log` and `final-probe.log` under `runs/m6-native-01`.
+
+The M0 through M5 tag objects and commit targets were preserved. Git's ignore checks covered runtime binaries, credential files, local databases, generated data and recovery artifacts. The tracked-file and reachable-history audits found none of those artifacts.
+
 ## Design limits and ten-times workload
 
 Separate Iceberg appends preserve stream provenance and leave all approved service configurations and data formats in place. Each role has its own commit, so operator approval requires a fresh full-prefix verification. A multi-table commit service would change the approved storage architecture. Using the audit outbox as write input would couple reconstruction and verification. The drill uses its independently exported content exclusively as evidence. The redrive is a scoped processing demonstration on genuine retained CDC records, with the exact verified envelope available at its closed Kafka boundary.
