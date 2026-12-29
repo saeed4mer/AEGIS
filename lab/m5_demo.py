@@ -177,7 +177,9 @@ def isolation_evidence(scope, client, keys, primary, namespaces):
                    for (service, port), unreachable in zip(ports.items(), pool.map(tcp_refused, ports.values()),
                                                            strict=True)}
     process_ids = sorted(set(primary["flink_pids"]))
-    command = f"Get-Process -Id {','.join(map(str, process_ids))} -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id"
+    # Windows can assign a stopped Flink JVM's PID to an unrelated process before a recovery-only reopen.
+    command = (f"Get-Process -Id {','.join(map(str, process_ids))} -ErrorAction SilentlyContinue "
+               "| Where-Object ProcessName -eq 'java' | Select-Object -ExpandProperty Id")
     probe = run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
                 capture_output=True, text=True, timeout=15)
     running = [int(pid) for pid in probe.stdout.split()]
