@@ -122,30 +122,8 @@ class Lab:
         source_id = provision_postgres(self.postgres, pg_port)
         self.settings = {"source_id": source_id, "pg_port": pg_port, "broker_port": broker_port,
                          "controller_port": controller_port, "connect_port": connect_port}
+        self.initialize_broker()
         bootstrap = self.client_config["bootstrap.servers"]
-        write_properties(self.root / "broker.properties", {
-            "process.roles": "broker,controller",
-            "node.id": 1,
-            "controller.quorum.voters": f"1@127.0.0.1:{controller_port}",
-            "controller.listener.names": "CONTROLLER",
-            "listeners": f"PLAINTEXT://{bootstrap},CONTROLLER://127.0.0.1:{controller_port}",
-            "advertised.listeners": f"PLAINTEXT://{bootstrap}",
-            "listener.security.protocol.map": "PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT",
-            "inter.broker.listener.name": "PLAINTEXT",
-            "log.dirs": "kafka-data",
-            "auto.create.topics.enable": "false",
-            "num.partitions": 1,
-            "offsets.topic.num.partitions": 1,
-            "offsets.topic.replication.factor": 1,
-            "transaction.state.log.num.partitions": 1,
-            "transaction.state.log.replication.factor": 1,
-            "transaction.state.log.min.isr": 1,
-            "group.initial.rebalance.delay.ms": 0,
-            "num.network.threads": 2,
-            "num.io.threads": 2,
-            "log.cleaner.dedupe.buffer.size": 16777216,
-            "log.segment.bytes": 8388608,
-        })
         write_properties(self.root / "connect.properties", {
             "bootstrap.servers": bootstrap,
             "group.id": "aegis-connect",
@@ -189,12 +167,39 @@ class Lab:
             "provide.transaction.metadata": "true",
         }
         (self.root / "connector.json").write_text(json.dumps(connector_config, indent=2) + "\n", encoding="utf-8")
+        (self.root / MARKER).write_text(json.dumps(self.settings, indent=2) + "\n", encoding="utf-8")
+
+    def initialize_broker(self):
+        controller_port = self.settings["controller_port"]
+        bootstrap = self.client_config["bootstrap.servers"]
+        write_properties(self.root / "broker.properties", {
+            "process.roles": "broker,controller",
+            "node.id": 1,
+            "controller.quorum.voters": f"1@127.0.0.1:{controller_port}",
+            "controller.listener.names": "CONTROLLER",
+            "listeners": f"PLAINTEXT://{bootstrap},CONTROLLER://127.0.0.1:{controller_port}",
+            "advertised.listeners": f"PLAINTEXT://{bootstrap}",
+            "listener.security.protocol.map": "PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT",
+            "inter.broker.listener.name": "PLAINTEXT",
+            "log.dirs": "kafka-data",
+            "auto.create.topics.enable": "false",
+            "num.partitions": 1,
+            "offsets.topic.num.partitions": 1,
+            "offsets.topic.replication.factor": 1,
+            "transaction.state.log.num.partitions": 1,
+            "transaction.state.log.replication.factor": 1,
+            "transaction.state.log.min.isr": 1,
+            "group.initial.rebalance.delay.ms": 0,
+            "num.network.threads": 2,
+            "num.io.threads": 2,
+            "log.cleaner.dedupe.buffer.size": 16777216,
+            "log.segment.bytes": 8388608,
+        })
         self._java_tool("kafka.tools.StorageTool", "format", "--cluster-id",
                         self._java_tool("kafka.tools.StorageTool", "random-uuid").strip(),
                         "--config", "broker.properties")
         run([str(self.java.with_name("javac.exe")), "-proc:none", "-cp", self.classpath, "-d", str(self.root),
              str(Path(__file__).with_name("KafkaLabProcess.java"))], check=True, timeout=30)
-        (self.root / MARKER).write_text(json.dumps(self.settings, indent=2) + "\n", encoding="utf-8")
 
     def _java_tool(self, main, *args):
         return run([str(self.java), "-Xmx128m", "-XX:ActiveProcessorCount=2", "-cp", self.classpath,
