@@ -1,6 +1,10 @@
 # Project AEGIS
 
-AEGIS checks whether historical invoice headers, line items and tax records can be recovered as a consistent set. It reads exact Iceberg snapshots and compares each record with independent evidence before recommending a recovery point. Every report holds release for review.
+AEGIS checks whether historical invoice headers, line items and tax records can be recovered as a consistent set. It reads exact Iceberg snapshots and compares each record with independent evidence before recommending a recovery point. Every report holds business release for review.
+
+## Run M6 controlled recovery
+
+Start with the M5 `partial` assessment. M6 verifies the selected cut 2 snapshots, plans replay of sequences 3–4 from retained Kafka revisions, and writes the repaired history to a separate native Iceberg warehouse. The runbook covers dry-run planning, interruption, retry, full-prefix verification, repeated execution, read-only approval and rollback. It also runs the genuine Flink quarantine and safe redrive drill. [M6 runbook and completion report](docs/M6_COMPLETION.md)
 
 ## Run the M5 disaster recovery lab
 
