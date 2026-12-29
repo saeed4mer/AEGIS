@@ -2,7 +2,7 @@
 
 from collections import defaultdict
 
-from aegis.m2.store import is_integer
+from aegis.m2.store import is_integer, json_bytes
 from aegis.m3 import reconcile
 from aegis.reporting import Finding
 
@@ -16,11 +16,29 @@ def scoped_seq(body, channel, identity):
     try:
         row = body["record"]["value"]["after"] if channel == "baseline" else body
         seq = row["seq"]
-        if is_integer(seq, 1) and row["run_id"] == identity.run_id:
-            stable = f"{identity.source_id}/{identity.run_id}/{seq}"
-            key = body["id"]
-            if key == stable or (channel == "baseline" and key.startswith(stable + "/business.")):
-                return seq
+        if not is_integer(seq, 1) or row["run_id"] != identity.run_id:
+            return None
+        stable = f"{identity.source_id}/{identity.run_id}/{seq}"
+        if channel == "baseline":
+            record = body["record"]
+            source = record["value"]["source"]
+            prefix = f"aegis_{identity.source_id}"
+            table = source["table"]
+            key = {"seq": seq, "run_id": identity.run_id}
+            if (table not in ("invoice_header", "invoice_line", "invoice_tax")
+                    or source["name"] != prefix or source["schema"] != "business"
+                    or record["topic"] != f"{prefix}.business.{table}"):
+                return None
+            stable += f"/business.{table}"
+            if table == "invoice_line":
+                if not is_integer(row["line"], 1):
+                    return None
+                key["line"] = row["line"]
+                stable += f"/{row['line']}"
+            if json_bytes(record["key"]) != json_bytes(key):
+                return None
+        if body["id"] == stable:
+            return seq
     except (KeyError, TypeError, AttributeError):
         pass
     return None
@@ -87,14 +105,16 @@ def examine(capture, store, cut):
                 if channel in WRITER_INPUTS:
                     seq = scoped_seq(body, channel, identity)
                     if seq is None or entry["key"] != body["id"]:
-                        transport.append(Finding("uncertain_input_identity", details={"topic": topic, "offset": offset}))
+                        boundary.append(Finding("uncertain_input_identity", details={"topic": topic, "offset": offset}))
                         continue
                     if seq <= cut:
                         if offset >= committed:
                             boundary.append(Finding("input_not_checkpointed", details={
                                 "topic": topic, "offset": offset, "seq": seq, "group_offset": committed,
                             }))
-                        if channel != "baseline" or offset < baseline_end:
+                        if channel == "baseline" and offset >= baseline_end:
+                            inputs["baseline_repeats"].append(body)
+                        else:
                             inputs[channel].append(body)
                     continue
                 details = {"topic": topic, "offset": offset, "affected_sequences": [], "reason": None}
@@ -113,7 +133,8 @@ def examine(capture, store, cut):
                     conflicts.append(Finding("unresolved_conflict", details=details))
 
         comparison = reconcile(store, inputs["baseline"], inputs["revisions"],
-                               baseline_cut=min(baseline_cut, cut), through=cut)
+                               baseline_cut=min(baseline_cut, cut), through=cut,
+                               baseline_repeats=inputs["baseline_repeats"])
         transport.extend(Finding("kafka_revision_disagreement", details={"issue": issue})
                          for issue in comparison["issues"])
     except (KeyError, TypeError, ValueError, AttributeError) as defect:

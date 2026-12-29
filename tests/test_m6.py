@@ -7,15 +7,18 @@ from pathlib import Path
 import os
 from tempfile import TemporaryDirectory
 from unittest import TestCase, skipUnless
+from unittest.mock import patch
 from uuid import UUID, uuid4
 
 import pyarrow as pa
 
 from aegis.history import TABLES
 from aegis.m2.store import EvidenceStore, Identity, SOURCE_KIND, data_name, json_bytes, manifest_name, row_counts
+from aegis.history_coverage import examine
 from aegis.recovery import digest
+from aegis.redrive import verify_resolution
 from aegis.replay_ledger import open_ledger
-from aegis.replay_plan import build_plan, retained_revisions
+from aegis.replay_plan import VerifiedStart, build_plan, retained_revisions
 from lab.m4b_stream import read
 from lab.m5_faults import RecoveryRun
 from lab.m6_recovery import Run, interrupt_at
@@ -46,8 +49,16 @@ class PlanTests(TestCase):
                        "recovery_run_id": str(UUID(int=4))}
         self.assessment = {"verdict": "VERIFIED", "selected_cut": 1, "source_run": SOURCE,
                            "recovery_run_id": self.source["recovery_run_id"], "selected": {"version": 1}}
-        self.start = {"through": 1, "tables": {role: {"restore": {"table": name}, "restore_schema": {}}
-                                                for role, name in TABLES.items()}}
+        self.start = {"through": 1, "tables": {
+            role: {"restore": {"table": name, "snapshot_id": "123", "schema_id": 0, "table_uuid": str(UUID(int=7))},
+                   "restore_schema": {}} for role, name in TABLES.items()}}
+        self.source["candidates"] = [deepcopy(self.start)]
+        self.assessment["inventory"] = {"available_candidates": [deepcopy(self.start)]}
+        refs = {role: {"table": entry["restore"]["table"], "snapshot_id": entry["restore"]["snapshot_id"],
+                       "version": 1} for role, entry in self.start["tables"].items()}
+        self.assessment["selected"].update(verdict="VERIFIED", snapshots=refs)
+        self.assessment["latest_invoice_projection"] = {}
+        self.winner = VerifiedStart(self.start, deepcopy(self.assessment["selected"]), {})
         windows = {channel: {"topic": f"test.{channel}", "partition": 0, "start": 0, "end": 0, "records": []}
                    for channel in ("baseline", "revisions", "dlq", "quarantine")}
         windows["baseline"]["checkpoint_offset"] = 0
@@ -64,7 +75,7 @@ class PlanTests(TestCase):
                         "channels": windows}
 
     def plan(self):
-        return build_plan(source=self.source, assessment=self.assessment, starting=self.start, capture=self.capture,
+        return build_plan(source=self.source, assessment=self.assessment, winner=self.winner, capture=self.capture,
                           store=self.store, evidence_refs=[], destination={"warehouse": "s3://test"}, scenario="partial")
 
     def append(self, channel, key, body):
@@ -73,6 +84,59 @@ class PlanTests(TestCase):
         window["end"] += 1
         if "checkpoint_offset" in window:
             window["checkpoint_offset"] += 1
+
+    def baseline(self, count=1):
+        live = self.capture["channels"]["revisions"]
+        self.capture["baseline_cut"] = count
+        for _ in range(count):
+            row = live["records"].pop(0)["body"]
+            key = {"run_id": row["run_id"], "seq": row["seq"]}
+            header = {field: row[field] for field in ("invoice_id", "revision_id", "gross", "currency")}
+            for table, fields in (("invoice_header", header), ("invoice_line", {"line": 1, "net": row["line_nets"][0]}),
+                                  ("invoice_tax", {"tax": row["tax"]})):
+                prefix = "aegis_" + IDENTITY.source_id
+                source = {"table": table, "name": prefix, "schema": "business", "snapshot": "true"}
+                slot = row["id"] + "/business." + table + ("/1" if "line" in fields else "")
+                record = {"topic": prefix + ".business." + table, "key": {**key, "line": 1} if "line" in fields else key,
+                          "value": {"after": {**key, **fields}, "source": source, "op": "r", "transaction": None}}
+                self.append("baseline", slot, {"channel": "baseline", "source_id": IDENTITY.source_id,
+                                               "record": record, "id": slot})
+        for offset, entry in enumerate(live["records"]):
+            entry["offset"] = offset
+        live.update(end=len(live["records"]), checkpoint_offset=len(live["records"]))
+        window = self.capture["channels"]["baseline"]
+        self.capture["baseline_end"] = window["end"]
+        return window
+
+    def test_baseline_repeat_and_one_fils_conflict_without_quarantine(self):
+        window = self.baseline()
+        self.assertEqual(self.plan()["status"], "EXECUTABLE")
+        tax = deepcopy(window["records"][-1])
+        self.append("baseline", tax["key"], tax["body"])
+        self.assertEqual(self.plan()["status"], "EXECUTABLE")
+        tax["body"]["record"]["value"]["after"]["tax"] += 1
+        self.assertIn("conflicting_duplicate", str(self.plan()["refusal_reasons"]))
+        self.assertFalse(self.capture["channels"]["quarantine"]["records"])
+
+    def test_missing_slot_cannot_be_supplied_after_fence(self):
+        self.baseline()
+        self.capture["baseline_end"] -= 1
+        plan = self.plan()
+        self.assertIn("new_row_after_baseline_fence", str(plan["refusal_reasons"]))
+        self.assertIn("incomplete_snapshot", str(plan["refusal_reasons"]))
+
+    def test_baseline_scope_checkpoint_and_uncertain_identity(self):
+        window = self.baseline(2)
+        tax = deepcopy(window["records"][-1])
+        self.append("baseline", tax["key"], tax["body"])
+        window["checkpoint_offset"] -= 1
+        self.assertEqual(examine(self.capture, self.store, 2)[0][0].code, "input_not_checkpointed")
+        window["checkpoint_offset"] += 1
+        tax["body"]["record"]["value"]["after"]["tax"] += 1
+        self.assertFalse(any(examine(self.capture, self.store, 1)))
+        self.assertTrue(examine(self.capture, self.store, 2)[1])
+        tax["body"]["record"]["key"]["seq"] = 1
+        self.assertEqual(examine(self.capture, self.store, 1)[0][0].code, "uncertain_input_identity")
 
     def test_exact_plan_and_duplicate_redelivery(self):
         entry = self.capture["channels"]["revisions"]["records"][1]
@@ -91,6 +155,18 @@ class PlanTests(TestCase):
         self.assertEqual(plan["status"], "REFUSED")
         self.assertIsNone(plan["replay_interval"])
         self.assertFalse(plan["transactions"])
+
+    def test_mixed_evaluation_pins_and_schema_cannot_authorize_a_plan(self):
+        for field, value in (("snapshot_id", "777"), ("table_uuid", str(UUID(int=99))), ("schema_id", 5)):
+            with self.subTest(field=field), patch.dict(self.start["tables"]["tax"]["restore"], {field: value}):
+                with self.assertRaises(ValueError):
+                    self.plan()
+        with patch.dict(self.assessment["selected"], version=3), self.assertRaises(ValueError):
+            self.plan()
+        with patch.dict(self.winner.evaluation, verdict="INVALID"), self.assertRaises(ValueError):
+            self.plan()
+        with patch.dict(self.assessment, latest_invoice_projection={"tax": []}), self.assertRaises(ValueError):
+            self.plan()
 
     def test_missing_input_is_never_filled_from_available_audit(self):
         window = self.capture["channels"]["revisions"]
@@ -170,6 +246,17 @@ class NativeReplayTests(TestCase):
             plan, anchor, *_ = operation.plan("partial")
             self.assertEqual((plan["starting_cut"], plan["target_cut"]), (2, 4))
             self.assertIsNone(operation.ledger.active())
+            # Change only the loaded assessment. Never mutate an integration fixture on disk.
+            for scenario in ("partial", "clean"):
+                path = scope.bundle(scenario) / "assessment.json"
+                saved = read(path)
+                other = 2 if saved["selected_cut"] == 4 else 4
+                changed = {**saved, "selected_cut": other}
+                with self.subTest(scenario=scenario), patch("lab.m6_recovery.read",
+                        side_effect=lambda file: changed if file == path else read(file)):
+                    with self.assertRaises(ValueError):
+                        operation.plan(scenario)
+            self.assertEqual(operation.ledger.db.execute("SELECT COUNT(*) FROM reports").fetchone(), (0,))
             self.assertFalse(run.warehouse_path.exists())
             conflicting, *_ = operation.plan("writer-conflict")
             self.assertEqual(conflicting["status"], "REFUSED")
@@ -186,9 +273,20 @@ class NativeReplayTests(TestCase):
                 with self.assertRaisesRegex(ValueError, "stale, modified"):
                     operation.load(plan["plan_id"])
             path.write_bytes(json_bytes(plan))
+            altered = deepcopy(anchor)
+            newer = read(scope.bundle("partial") / "input.json")["candidates"]
+            rejected = next(candidate for candidate in newer if candidate["through"] == 4)
+            altered["pins"]["tax"] = rejected["tables"]["tax"]["restore"]
+            with self.assertRaises(ValueError):
+                operation.record(plan, "starting", altered)
             starting = operation.record(plan, "starting", anchor)
         with run.session(writer=True) as operation:
             old = operation.approve(starting["report_id"], "native test")
+            with patch("lab.m6_recovery.read", side_effect=lambda file:
+                       {**read(file), "selected_cut": 4} if file == assessment_path else read(file)):
+                with self.assertRaisesRegex(ValueError, "selected_cut"):
+                    operation.approve(starting["report_id"], "native test")
+            self.assertEqual(operation.ledger.active()["manifest"], old)
             loaded = operation.load(plan["plan_id"])
             incomplete = operation.execute(loaded, after_commit=interrupt_at(3))
             self.assertEqual(incomplete["verdict"], "UNVERIFIABLE")
@@ -272,3 +370,26 @@ class NativeRedriveTests(TestCase):
         self.assertTrue(result["original_dead_letter_unchanged"])
         self.assertTrue(result["original_rejected_input_unchanged"])
         self.assertTrue(result["resolution"]["audit_prefix_sha256"])
+        if M5:
+            body = closure["retained_revision"]["body"]
+            store = EvidenceStore(Path(M5) / "bundles/partial/evidence", Identity(body["source_id"], body["run_id"]))
+            buffered = [item["body"] for item in quarantine["input"]]
+            missing = input_fault["withheld"]
+
+            def resolve(line, capture, dlq=()):
+                original = [line if item == missing else item for item in input_fault["original_input"]]
+                return verify_resolution(store, closure["retained_revision"], source, buffered, line,
+                                         closure["redrive_outputs"], dlq, isolated_input=capture, original_input=original)
+
+            self.assertEqual(resolve(missing, closure["isolated_input"])["status"], "RESOLVED")
+            for field, value in (("transaction", {"id": "999:999"}), ("after", {"net": missing["value"]["after"]["net"] + 1}),
+                                 ("after", {"line": 1}), ("source", {"name": "wrong"}),
+                                 ("transaction", {"total_order": 2}), ("key", {"seq": 99})):
+                changed = deepcopy(missing)
+                (changed if field == "key" else changed["value"])[field].update(value)
+                with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                    resolve(changed, closure["isolated_input"])
+            with self.assertRaises(ValueError):
+                resolve(missing, closure["isolated_input"][:-1])
+            with self.assertRaises(ValueError):
+                resolve(missing, closure["isolated_input"], result["negative_probe"])

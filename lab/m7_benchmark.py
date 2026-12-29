@@ -12,6 +12,7 @@ from statistics import median
 from tempfile import TemporaryDirectory
 from time import perf_counter, process_time
 from unittest.mock import patch
+from uuid import uuid4
 
 import numpy as np
 import pyarrow as pa
@@ -19,6 +20,7 @@ import pyarrow.compute as pc
 from pyiceberg.catalog.sql import SqlCatalog
 
 from aegis import planner
+from aegis.m2.exporter import publish_file
 from aegis.models import Evidence, FIELDS, TableHistory
 from aegis.reporting import Verdict
 from aegis.snapshots import IcebergReader, SnapshotReadError
@@ -274,6 +276,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--scale", type=int)
     args = parser.parse_args()
+    if args.output.exists() or args.output.is_symlink():
+        parser.error("Choose a fresh raw output path")
     config = json.loads(args.config.read_text(encoding="utf-8"))
     results = {"config": config, "python": platform.python_version(), "platform": platform.platform(),
                "processor": platform.processor(), "packages": {name: version(name) for name in
@@ -284,12 +288,12 @@ def main():
         try:
             with TemporaryDirectory(prefix="aegis-m7-", dir=args.output.parent.resolve()) as path:
                 results["scales"].append(benchmark(config, size, Path(path)))
-        except Exception as error:
-            results["failures"].append({"invoices": size, "error": str(error)})
+        except (Exception, KeyboardInterrupt) as error:
+            results["failures"].append({"invoices": size, "error": str(error) or type(error).__name__})
+            failed = args.output.with_name(f"{args.output.stem}.failed-{uuid4().hex}.json")
+            publish_file(failed, (json.dumps(results, allow_nan=False) + "\n").encode())
             raise
-        finally:
-            args.output.write_text(json.dumps(results, separators=(",", ":"), allow_nan=False) + "\n",
-                                   encoding="utf-8")
+    publish_file(args.output, (json.dumps(results, separators=(",", ":"), allow_nan=False) + "\n").encode())
 
 
 if __name__ == "__main__":

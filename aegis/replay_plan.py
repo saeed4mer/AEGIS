@@ -1,6 +1,6 @@
 """Build a sealed recovery plan from a verified cut and retained Kafka revisions."""
 
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from datetime import datetime
 import re
 
@@ -72,7 +72,34 @@ def retained_revisions(capture, identity, through):
     return revisions
 
 
-def build_plan(*, source, assessment, starting, capture, store, evidence_refs, destination, scenario):
+@dataclass(frozen=True)
+class VerifiedStart:
+    candidate: dict
+    evaluation: dict
+    projection: dict
+
+    def validate(self, assessment, source):
+        cut = self.candidate["through"]
+        refs = {role: {"version": cut, "table": entry["restore"]["table"],
+                       "snapshot_id": entry["restore"]["snapshot_id"]}
+                for role, entry in self.candidate["tables"].items()}
+        # The M4 references omit UUIDs and schemas. Compare the complete restore mappings too.
+        matching = [item for item in source["candidates"] if item["through"] == cut]
+        inventory = sorted(source["candidates"], key=lambda item: item["through"], reverse=True)
+        if (not is_integer(cut, 1) or set(refs) != set(TABLES)
+                or digest(matching) != digest([self.candidate])
+                or digest(inventory) != digest(assessment["inventory"]["available_candidates"])
+                or self.evaluation["verdict"] != "VERIFIED" or self.evaluation["version"] != cut
+                or digest(refs) != digest(self.evaluation["snapshots"])
+                or digest(self.evaluation) != digest(assessment["selected"])
+                or self.projection is None or digest(self.projection) != digest(assessment["latest_invoice_projection"])
+                or digest(assessment["selected_cut"]) != digest(cut)):
+            raise ValueError("The starting assessment differs from the winning candidate")
+
+
+def build_plan(*, source, assessment, winner, capture, store, evidence_refs, destination, scenario):
+    winner.validate(assessment, source)
+    starting = winner.candidate
     cut, head = starting["through"], source["source_head"]
     identity = asdict(store.identity)
     if (assessment["verdict"] != "VERIFIED" or assessment["selected_cut"] != cut
@@ -113,7 +140,7 @@ def build_plan(*, source, assessment, starting, capture, store, evidence_refs, d
             "target_cut": head, "replay_interval": {"first": cut + 1, "last": head} if head and head > cut else None,
             "transactions": transactions, "independent_evidence": audit, "outstanding_conflicts": conflicts,
             "refusal_reasons": problems, "provenance": {"bundle_sha256": digest(source),
-                "starting_assessment": digest(assessment["selected"]), "capture_sha256": digest(capture),
+                "starting_assessment": digest(winner.evaluation), "capture_sha256": digest(capture),
                 "source_head_basis": source["source_head_basis"], "writer": "aegis.m6.pyiceberg.v1"},
             "destination": destination}
     plan_id = digest(plan)

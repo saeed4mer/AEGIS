@@ -2,11 +2,10 @@
 
 from contextlib import contextmanager
 from datetime import UTC, datetime
-import json
 import sqlite3
 from uuid import uuid4
 
-from aegis.m2.store import json_bytes
+from aegis.m2.store import json_bytes, parse_json
 from aegis.recovery import digest
 
 
@@ -76,11 +75,12 @@ class ReplayLedger:
         return report
 
     def report(self, report_id):
-        row = self.db.execute("SELECT body FROM reports WHERE id = ?", (report_id,)).fetchone()
+        row = self.db.execute("SELECT body, plan, kind, created FROM reports WHERE id = ?", (report_id,)).fetchone()
         if row is None:
             raise ValueError("Unknown recovery report")
-        report = json.loads(row[0])
-        if report.pop("report_id") != report_id or digest(report) != report_id:
+        report = parse_json(row[0].encode())
+        if (report.pop("report_id", None) != report_id or digest(report) != report_id
+                or row[1:] != (report["plan_id"], report["kind"], report["created_at"])):
             raise ValueError("Recovery report content differs from its identity")
         return {**report, "report_id": report_id}
 
@@ -90,16 +90,22 @@ class ReplayLedger:
         return row[0] if row else None
 
     def active(self):
-        row = self.db.execute("SELECT m.body, a.previous FROM active p JOIN activations a ON p.serial = a.serial "
-                              "JOIN manifests m ON a.manifest = m.id").fetchone()
-        return {"manifest": json.loads(row[0]), "previous_manifest_id": row[1]} if row else None
+        row = self.db.execute("SELECT m.id, m.body, a.previous FROM active p LEFT JOIN activations a ON p.serial = a.serial "
+                              "LEFT JOIN manifests m ON a.manifest = m.id").fetchone()
+        return {"manifest": self.decode_manifest(row[0], row[1]), "previous_manifest_id": row[2]} if row else None
 
     def manifest(self, manifest_id):
         row = self.db.execute("SELECT body FROM manifests WHERE id = ?", (manifest_id,)).fetchone()
         if row is None:
             raise ValueError("Unknown previously approved manifest")
-        manifest = json.loads(row[0])
-        if manifest.pop("manifest_id") != manifest_id or digest(manifest) != manifest_id:
+        return self.decode_manifest(manifest_id, row[0])
+
+    @staticmethod
+    def decode_manifest(manifest_id, body):
+        if not manifest_id or not body:
+            raise ValueError("Broken active manifest reference")
+        manifest = parse_json(body.encode())
+        if manifest.pop("manifest_id", None) != manifest_id or digest(manifest) != manifest_id:
             raise ValueError("Manifest content differs from its identity")
         return {**manifest, "manifest_id": manifest_id}
 

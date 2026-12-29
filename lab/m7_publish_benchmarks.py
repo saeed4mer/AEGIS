@@ -3,6 +3,7 @@ from argparse import ArgumentParser
 import csv
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 
 def main():
@@ -13,11 +14,22 @@ def main():
     raw = json.loads(args.results.read_text(encoding="utf-8"))
     if not raw["scales"] or raw["failures"]:
         parser.error("Publish only completed results")
-    args.destination.mkdir(parents=True, exist_ok=True)
+    if args.destination.exists() or args.destination.is_symlink():
+        parser.error("Choose a fresh publication directory")
+    args.destination.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=args.destination.parent) as temp:
+        staged = Path(temp) / "publication"
+        staged.mkdir()
+        publish(raw, staged)
+        # Windows rename refuses an existing target, including a concurrent publication.
+        staged.rename(args.destination)
+
+
+def publish(raw, destination):
     fields = ["invoices", "scenario", "policy", "repetition", "verdict", "selected", "outcomes",
               "latency_seconds", "cpu_seconds", "search_seconds", "snapshot_read_seconds",
               "evidence_comparison_seconds"]
-    with (args.destination / "samples.csv").open("w", encoding="utf-8", newline="") as file:
+    with (destination / "samples.csv").open("w", encoding="utf-8", newline="") as file:
         writer = csv.DictWriter(file, fields, lineterminator="\n")
         writer.writeheader()
         for scale in raw["scales"]:
@@ -28,7 +40,7 @@ def main():
                     if data[name] is not None:
                         data[name] = f"{data[name]:.8f}"
                 writer.writerow(data)
-    (args.destination / "summary.json").write_text(json.dumps(raw, indent=2, allow_nan=False) + "\n",
+    (destination / "summary.json").write_text(json.dumps(raw, indent=2, allow_nan=False) + "\n",
                                                   encoding="utf-8")
 
 

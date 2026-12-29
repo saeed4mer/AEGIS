@@ -73,6 +73,23 @@ def credentials(root, *, create=False, instance=PRIMARY):
     return {identity["name"]: identity["credentials"][0] for identity in config["identities"]}
 
 
+def verification_keys(root):
+    """Only the service launcher needs to handle the preparation configuration."""
+    reader = json.loads((root / "verifier.json").read_text(encoding="utf-8"))
+    return {"catalog": reader, "objects": reader}
+
+
+def verification_config(root, instance):
+    bucket, = instance.buckets
+    path = root / "verifier.json"
+    if not path.exists():
+        with path.open("x", encoding="utf-8") as stream:
+            json.dump({"accessKey": secrets.token_hex(10), "secretKey": secrets.token_hex(20)}, stream)
+    actions = ["Read", "List", "s3tables:GetTableBucket", "s3tables:ListNamespaces", "s3tables:GetTable"]
+    return {"name": "verifier", "actions": [f"{action}:{bucket}" for action in actions],
+            "credentials": [verification_keys(root)["catalog"]]}
+
+
 def object_store(keys, instance=PRIMARY):
     objects = keys["objects"]
     return fs.S3FileSystem(
@@ -150,7 +167,7 @@ def client_environment(keys):
 
 
 @contextmanager
-def lakehouse(root, instance=PRIMARY):
+def lakehouse(root, instance=PRIMARY, *, verification=False, replay=False):
     if not WEED.is_file():
         raise FileNotFoundError(f"Missing {WEED}. Install the M4A runtime first.")
     offset = instance.port_offset
@@ -160,12 +177,26 @@ def lakehouse(root, instance=PRIMARY):
             listener.bind((HOST, base + offset))
 
     (root / "seaweed").mkdir(parents=True, exist_ok=True)
-    keys = credentials(root, create=True, instance=instance)
+    config_path = root / "credentials.json"
+    if verification or replay:
+        reader = verification_config(root, instance)
+        # On a verification-only reopen even the service has no configured writer.
+        if verification:
+            config = {"identities": [reader]}
+            keys = verification_keys(root)
+        else:
+            keys = credentials(root, create=True, instance=instance)
+            config = json.loads(config_path.read_text(encoding="utf-8"))
+            config["identities"].append(reader)
+        config_path = root / ("verification-config.json" if verification else "replay-config.json")
+        config_path.write_text(json.dumps(config), encoding="utf-8")
+    else:
+        keys = credentials(root, create=True, instance=instance)
     weed_args = [
         str(WEED), "mini", f"-ip={HOST}", f"-ip.bind={HOST}", "-dir=seaweed",
         f"-master.port={19333 + offset}", "-master.telemetry=false", "-master.volumeSizeLimitMB=128",
         f"-volume.port={19340 + offset}", "-volume.max=8", f"-filer.port={18888 + offset}",
-        f"-s3.port={18333 + offset}", "-s3.config=credentials.json", f"-s3.region={REGION}",
+        f"-s3.port={18333 + offset}", f"-s3.config={config_path.name}", f"-s3.region={REGION}",
         "-s3.iam=false", f"-s3.port.iceberg={18181 + offset}", "-s3.port.lance=0",
         f"-s3.externalUrl={instance.s3}", f"-tableBucket={','.join(instance.buckets)}",
         "-admin.ui=false", "-admin.allowInsecureBind=false", "-admin.port.legacy=0",

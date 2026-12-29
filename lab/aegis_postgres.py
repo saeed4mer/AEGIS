@@ -24,7 +24,9 @@ class LocalPostgres:
         executable = self.bin_dir / (name + (".exe" if os.name == "nt" else ""))
         # Windows descendants can retain inherited pipe handles after pg_ctl exits.
         with (self.root / "control.log").open("w+", encoding="utf-8", errors="replace") as output:
-            result = run([executable, *(str(arg) for arg in args)], cwd=self.root, stdin=DEVNULL,
+            # initdb launches postgres -V under a restricted Windows token. Keep the
+            # child cwd outside the private cluster. Data, password and log paths are absolute.
+            result = run([executable, *(str(arg) for arg in args)], cwd=self.bin_dir, stdin=DEVNULL,
                          stdout=output, stderr=STDOUT, timeout=45)
             output.seek(0)
             result.stdout = output.read()

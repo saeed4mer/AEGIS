@@ -2,7 +2,6 @@
 
 import argparse
 from contextlib import ExitStack, contextmanager
-from dataclasses import asdict
 from hashlib import sha256
 from pathlib import Path
 import re
@@ -11,11 +10,11 @@ from time import monotonic
 from aegis.history import TABLES
 from aegis.m2.exporter import export_lock, publish_file
 from aegis.m2.store import EvidenceStore, Identity, json_bytes, parse_json
-from aegis.recovery import digest, evaluate_restored, validate_mapping
+from aegis.recovery import assess, digest, evaluate_restored, validate_mapping
 from aegis.replay import Replay, content
 from aegis.replay_ledger import open_ledger
-from aegis.replay_plan import build_plan
-from lab.m4a_services import REPO, LakehouseInstance, catalog, lakehouse
+from aegis.replay_plan import VerifiedStart, build_plan
+from lab.m4a_services import REPO, LakehouseInstance, catalog, lakehouse, verification_keys
 from lab.m4a_verify import resource_sample
 from lab.m4b_stream import read
 from lab.m5_demo import isolation_evidence
@@ -48,12 +47,12 @@ class Run:
         return result
 
     @contextmanager
-    def session(self, *, writer=False):
+    def session(self, *, writer=False, inspect_repair=False):
         with export_lock(self.child(".recovery.lock")), open_ledger(self.child("replay.sqlite")) as ledger, ExitStack() as stack:
             source_dir = self.source.child("recovery-warehouse")
             if not (source_dir / "credentials.json").is_file():
                 raise ValueError("The original M5 recovery warehouse is absent")
-            keys, _ = stack.enter_context(lakehouse(source_dir, self.source.instance))
+            keys, _ = stack.enter_context(lakehouse(source_dir, self.source.instance, verification=True))
             original = catalog(keys, self.source.warehouse, self.source.instance)
             prepared = read(self.source.child("prepared.json"))
             isolation = isolation_evidence(self.source, original, keys, read(self.source.child("outage.json")),
@@ -61,16 +60,18 @@ class Run:
             if not isolation["passed"]:
                 raise ValueError("M5 isolation checks failed")
             repaired, service = None, None
-            if writer:
-                keys, service = stack.enter_context(lakehouse(self.warehouse_path, self.instance))
+            if writer or (inspect_repair and self.warehouse_path.is_dir()):
+                keys, service = stack.enter_context(lakehouse(self.warehouse_path, self.instance,
+                                                             verification=not writer, replay=writer))
                 repaired = catalog(keys, self.destination["warehouse"], self.instance)
-            yield Operation(self, ledger, original, prepared, repaired, service)
+            yield Operation(self, ledger, original, prepared, repaired, service, isolation)
 
 
 class Operation:
-    def __init__(self, run, ledger, original, prepared, repaired, service):
+    def __init__(self, run, ledger, original, prepared, repaired, service, isolation):
         self.run, self.ledger, self.original, self.prepared, self.repaired = run, ledger, original, prepared, repaired
         self.service = service
+        self.isolation = isolation
 
     def plan(self, scenario):
         scope = self.run.source
@@ -83,23 +84,42 @@ class Operation:
                 or assessment["repair_advice"]["source_head"] != source["source_head"]):
             raise ValueError("Assessment, capture or source inventory does not match the sealed M5 bundle")
         store = EvidenceStore(scope.child("bundles", scenario, "evidence"), Identity(**source["source_run"]))
-        cut = assessment["selected_cut"]
-        candidates = [candidate for candidate in source["candidates"] if candidate["through"] == cut]
-        if len(candidates) != 1:
-            raise ValueError("The M5 assessment has no unique verified starting cut")
-        starting, = candidates
-        # Reassess the originally available candidates so a substituted older selection cannot authorize replay.
-        for candidate in sorted(source["candidates"], key=lambda item: item["through"], reverse=True):
-            evaluation, projection = evaluate_restored(self.original, scope.warehouse, scope.instance.s3, scope.run_id,
-                                                        store, capture, candidate)
+        winners = []
+
+        def evaluate(candidate):
+            evaluation, projection = evaluate_restored(self.original, scope.warehouse, scope.instance.s3,
+                                                        scope.run_id, store, capture, candidate)
             if evaluation.verdict == "VERIFIED":
-                break
-        if evaluation.verdict != "VERIFIED" or evaluation.to_dict() != assessment["selected"]:
-            raise ValueError("The exact starting snapshots no longer agree with the verified M5 assessment")
+                winners.append(VerifiedStart(candidate, evaluation.to_dict(), projection))
+            return evaluation, projection
+
+        fresh = assess(scope.run_id, scenario, source["candidates"], evaluate, store, capture,
+                       source["source_head"], self.isolation)
+        if (fresh["verdict"] != "VERIFIED" or len(winners) != 1
+                or sum(c["through"] == fresh["selected_cut"] for c in source["candidates"]) != 1):
+            raise ValueError("The M5 assessment has no unique verified starting cut")
+        winner, = winners
+        starting = winner.candidate
+        cut = starting["through"]
+        fresh["independent_evidence"].update(source_head_basis=source["source_head_basis"], capture_error=None)
+        for field in ("schema_version", "scenario", "source_run", "recovery_run_id", "verdict", "release_status",
+                      "search_note", "inventory", "selected_cut", "selected", "latest_invoice_projection",
+                      "repair_advice", "independent_evidence"):
+            if json_bytes(fresh[field]) != json_bytes(assessment.get(field)):
+                raise ValueError(f"M5 assessment disagrees with fresh verification: {field}")
+        # Error strings for an unavailable object can vary between reopens.
+        def outcomes(report):
+            return [(item["version"], item["snapshots"], item["verdict"]) for item in report["candidates"]]
+
+        if (assessment["primary_outage"].get("passed") is not True
+                or digest(outcomes(assessment)) != digest(outcomes(fresh))
+                or digest(assessment["candidates"][-1]) != digest(winner.evaluation)
+                or digest(assessment["observed_mix"]) != digest(assessment["candidates"][0])):
+            raise ValueError("The M5 candidate history disagrees with the verified selection")
         evidence_refs = []
         for manifest in sorted(store.root.glob("manifest-*.json")):
             evidence_refs.append({"manifest": manifest.name, "sha256": sha256(manifest.read_bytes()).hexdigest()})
-        plan = build_plan(source=source, assessment=assessment, starting=starting, capture=capture, store=store,
+        plan = build_plan(source=source, assessment=assessment, winner=winner, capture=capture, store=store,
                           evidence_refs=evidence_refs, destination=self.run.destination, scenario=scenario)
         rows, schemas = {}, {}
         for role in TABLES:
@@ -113,10 +133,10 @@ class Operation:
             if any(row["seq"] > cut or row["source_id"] != store.identity.source_id
                    or row["run_id"] != store.identity.run_id for row in rows[role]):
                 raise ValueError("The starting table contains rows outside the exact verified prefix")
-        anchor = {"assessment": evaluation.to_dict(), "verdict": "VERIFIED", "selected_cut": cut,
+        anchor = {"assessment": winner.evaluation, "verdict": "VERIFIED", "selected_cut": cut,
                   "pins": plan["starting_snapshots"], "warehouse": scope.warehouse, "catalog": scope.instance.rest,
                   "namespace": starting["namespace"], "logical_history": content(rows, schemas),
-                  "latest_invoice_projection": projection}
+                  "latest_invoice_projection": winner.projection}
         return plan, anchor, rows, schemas, store, capture
 
     def load(self, plan_id):
@@ -132,7 +152,18 @@ class Operation:
     def writer(self, plan, rows, schemas, store, capture):
         return Replay(self.repaired, self.run.instance.s3, plan, rows, schemas, store, capture)
 
+    def verify_repair(self, plan, rows, schemas, store, capture):
+        keys = verification_keys(self.run.warehouse_path)
+        client = catalog(keys, self.run.destination["warehouse"], self.run.instance)
+        return Replay(client, self.run.instance.s3, plan, rows, schemas, store, capture).verify()
+
     def record(self, plan, kind, result):
+        if kind not in ("starting", "repaired") or plan["status"] != "EXECUTABLE":
+            raise ValueError("A recovery report requires an executable plan")
+        if kind == "starting":
+            expected, anchor, *_ = self.load(plan["plan_id"])
+            if json_bytes(plan) != json_bytes(expected) or json_bytes(result) != json_bytes(anchor):
+                raise ValueError("The starting report does not match the verified anchor")
         report = self.ledger.record_report({"schema_version": 1, "plan_id": plan["plan_id"], "kind": kind,
             "source_run": plan["source_run"], "recovery_run_id": plan["recovery_run_id"], "release_status": "HELD",
             "starting_cut": plan["starting_cut"],
@@ -141,7 +172,9 @@ class Operation:
         return report
 
     def execute(self, loaded, *, after_commit=None):
-        plan, _, rows, schemas, store, capture = loaded
+        plan, _, rows, schemas, store, capture = self.load(loaded[0]["plan_id"])
+        if json_bytes(plan) != json_bytes(loaded[0]):
+            raise ValueError("Execution requires the exact loaded plan")
         replay = self.writer(plan, rows, schemas, store, capture)
         attempt = self.ledger.begin(plan["plan_id"])
         started = monotonic()
@@ -149,10 +182,11 @@ class Operation:
             writes = replay.execute(self.ledger, attempt, after_commit=after_commit)
         except (Exception, KeyboardInterrupt) as defect:
             self.ledger.finish(attempt, "UNCERTAIN", str(defect) or type(defect).__name__)
-            return self.record(plan, "repaired", {**replay.verify(), "verdict": "UNVERIFIABLE", "selected_cut": None,
+            observed = self.verify_repair(plan, rows, schemas, store, capture)
+            return self.record(plan, "repaired", {**observed, "verdict": "UNVERIFIABLE", "selected_cut": None,
                                "attempt": attempt,
                                "execution_error": str(defect) or type(defect).__name__})
-        result = replay.verify()
+        result = self.verify_repair(plan, rows, schemas, store, capture)
         verified = result["verdict"] == "VERIFIED"
         self.ledger.finish(attempt, "VERIFIED" if verified else "REFUSED", None if verified else str(result["assessment"]))
         return self.record(plan, "repaired", {**result, **writes, "attempt": attempt,
@@ -164,15 +198,39 @@ class Operation:
         plan, anchor, rows, schemas, store, capture = self.load(report["plan_id"])
         kind = report["kind"]
         if (kind not in ("starting", "repaired") or report["verdict"] != "VERIFIED"
+                or report["schema_version"] != 1 or report["release_status"] != "HELD"
+                or report["starting_cut"] != plan["starting_cut"]
+                or report["selected_cut"] != plan["starting_cut" if kind == "starting" else "target_cut"]
+                or (kind == "repaired" and report["target_cut"] != plan["target_cut"])
                 or report["source_run"] != plan["source_run"] or report["recovery_run_id"] != plan["recovery_run_id"]
                 or report["evidence"] != plan["independent_evidence"] or report["provenance"] != plan["provenance"]
                 or latest and self.ledger.latest_report(plan["plan_id"], kind) != report_id):
             raise ValueError("Report is stale, mismatched or unverified")
-        fresh = anchor if kind == "starting" else self.writer(plan, rows, schemas, store, capture).verify()
+        fresh = anchor if kind == "starting" else self.verify_repair(plan, rows, schemas, store, capture)
         for key in ("verdict", "selected_cut", "pins", "warehouse", "catalog", "namespace", "assessment",
                     "logical_history", "latest_invoice_projection"):
             if json_bytes(fresh[key]) != json_bytes(report[key]):
                 raise ValueError(f"The current recovery proof differs from the report: {key}")
+        return report
+
+    @staticmethod
+    def manifest_for(report, operator):
+        if not isinstance(operator, str) or not operator.strip():
+            raise ValueError("Provide an operator identity")
+        manifest = {"schema_version": 2, "mode": "read-only", "approval_status": "APPROVED", "operator": operator,
+                    "report_id": report["report_id"], "source_run": report["source_run"],
+                    "recovery_run_id": report["recovery_run_id"], "verified_cut": report["selected_cut"],
+                    "warehouse": report["warehouse"], "catalog": report["catalog"], "namespace": report["namespace"],
+                    "tables": {role: {key: pin[key] for key in ("table", "table_uuid", "snapshot_id", "schema_id")}
+                               for role, pin in report["pins"].items()},
+                    "evidence": report["evidence"], "provenance": report["provenance"]}
+        return {**manifest, "manifest_id": digest(manifest)}
+
+    def checked_manifest(self, manifest):
+        report = self.validate_report(manifest["report_id"], latest=False)
+        expected = self.manifest_for(report, manifest["operator"])
+        if json_bytes(expected) != json_bytes(manifest):
+            raise ValueError("The manifest does not designate the revalidated report")
         return report
 
     def approve(self, report_id, operator):
@@ -180,17 +238,13 @@ class Operation:
         active = self.ledger.active()
         if active:
             active = active["manifest"]
-            if active["source_run"] != report["source_run"] or active["verified_cut"] > report["selected_cut"]:
+            if (active["source_run"] != report["source_run"]
+                    or active.get("recovery_run_id") != report["recovery_run_id"]
+                    or active["verified_cut"] > report["selected_cut"]):
                 raise ValueError("The report is for another source/run or an older cut")
             if active["report_id"] == report_id:
                 raise ValueError("This report is already active")
-        manifest = {"schema_version": 1, "mode": "read-only", "approval_status": "APPROVED", "operator": operator,
-                    "report_id": report_id, "source_run": report["source_run"], "verified_cut": report["selected_cut"],
-                    "warehouse": report["warehouse"], "catalog": report["catalog"], "namespace": report["namespace"],
-                    "tables": {role: {key: pin[key] for key in ("table", "table_uuid", "snapshot_id", "schema_id")}
-                               for role, pin in report["pins"].items()},
-                    "evidence": report["evidence"], "provenance": report["provenance"]}
-        manifest["manifest_id"] = digest(manifest)
+        manifest = self.manifest_for(report, operator)
         self.ledger.activate(manifest, operator, "approve")
         return manifest
 
@@ -199,7 +253,7 @@ class Operation:
         if not active or not active["previous_manifest_id"]:
             raise ValueError("There is no prior approved manifest to restore")
         previous = self.ledger.manifest(active["previous_manifest_id"])
-        self.validate_report(previous["report_id"], latest=False)
+        self.checked_manifest(previous)
         self.ledger.activate(previous, operator, "rollback")
         return previous
 
@@ -208,7 +262,7 @@ class Operation:
         if not active:
             raise ValueError("There is no approved read-only target")
         manifest = active["manifest"]
-        report = self.validate_report(manifest["report_id"], latest=False)
+        report = self.checked_manifest(manifest)
         return {**active, "latest_invoice_projection": report["latest_invoice_projection"],
                 "logical_history": report["logical_history"]}
 
@@ -247,7 +301,8 @@ def main():
             with open_ledger(run.child("replay.sqlite")) as ledger:
                 value = ledger.active()
         else:
-            with run.session(writer=args.command in ("execute", "verify", "approve", "rollback", "read-active")) as operation:
+            with run.session(writer=args.command == "execute",
+                             inspect_repair=args.command in ("verify", "approve", "rollback", "read-active")) as operation:
                 match args.command:
                     case "plan":
                         value, *_ = operation.plan(args.scenario)
@@ -260,7 +315,7 @@ def main():
                                                   after_commit=interrupt_at(args.interrupt_after_header))
                     case "verify":
                         plan, _, rows, schemas, store, capture = operation.load(args.plan_id)
-                        value = operation.record(plan, "repaired", operation.writer(plan, rows, schemas, store, capture).verify())
+                        value = operation.record(plan, "repaired", operation.verify_repair(plan, rows, schemas, store, capture))
                     case "approve":
                         value = operation.approve(args.report_id, args.operator)
                     case "rollback":

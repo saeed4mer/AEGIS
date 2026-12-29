@@ -23,7 +23,7 @@ from aegis.recovery import (
 )
 from lab.aegis_cdc import Lab, add_lab_arguments
 from lab.m3a_verify import require, tree_size
-from lab.m4a_services import PRIMARY, REST, S3, WAREHOUSE, catalog, credentials, lakehouse, object_store
+from lab.m4a_services import PRIMARY, REST, S3, WAREHOUSE, catalog, lakehouse, object_store, verification_keys
 from lab.m4a_verify import resource_sample
 from lab.m4b_stream import HistoryWorker, await_input, capture_closed, ensure_tables, ensure_topics, read, save
 from lab.m4b_verify import await_cut, broker, collect, encoded, make_spec, produce, source_conflicts, stage_source
@@ -212,7 +212,7 @@ def assess_bundle(scope, scenario, max_candidates):
             or digest(inputs) != read(scope.child("prepared.json"))["bundle_sha256"][scenario]):
         raise ValueError("Assessment input does not match the sealed recovery inventory")
     recovery_dir = scope.child("recovery-warehouse")
-    keys = credentials(recovery_dir, instance=scope.instance)
+    keys = verification_keys(recovery_dir)
     prepared = read(scope.child("prepared.json"))
     outage = read(scope.child("outage.json"))
     client = None
@@ -352,6 +352,7 @@ def demo(scope, lab, scenarios):
                        "prepare_copies_seconds": copy_seconds, "finish_primary_shutdown_seconds":
                        monotonic() - outage_started},
         })
+    with lakehouse(recovery_dir, scope.instance, verification=True):
         for scenario in scenarios:
             supervise_assessment(scope, scenario, 1 if scenario == "interrupted" else None)
     save(scope.child("observed.json"), {
@@ -383,7 +384,7 @@ def main():
         scenarios = SCENARIOS if args.scenario == "all" else (args.scenario,)
         demo(scope, Lab(scope.child("source"), args.tools, args.pg_bin), scenarios)
     elif args.action == "reopen":
-        with lakehouse(scope.child("recovery-warehouse"), scope.instance):
+        with lakehouse(scope.child("recovery-warehouse"), scope.instance, verification=True):
             status = supervise_assessment(scope, args.scenario, args.max_candidates)
         raise SystemExit(status)
     else:

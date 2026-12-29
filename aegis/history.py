@@ -176,6 +176,16 @@ def latest_invoice_rows(history):
     return result
 
 
+def search_verdict(evaluations, selected, interrupted=False):
+    if interrupted:
+        return Verdict.SEARCH_INCOMPLETE
+    if selected:
+        return Verdict.VERIFIED
+    if evaluations and all(item.verdict == Verdict.INVALID for item in evaluations):
+        return Verdict.INVALID
+    return Verdict.UNVERIFIABLE
+
+
 def verify(catalog, warehouse, namespace, store, capture, candidates, *, catalog_uri):
     started = monotonic()
     capture = capture if isinstance(capture, dict) else {}
@@ -192,18 +202,21 @@ def verify(catalog, warehouse, namespace, store, capture, candidates, *, catalog
         "recovery_candidates": [asdict(candidate) for candidate in candidates],
     }
     evaluations, selected, projection = [], None, None
-    for candidate in sorted(candidates, key=lambda item: item.through, reverse=True):
-        evaluation, rows = evaluate(catalog, warehouse, namespace, store, capture, candidate)
-        evaluations.append(evaluation)
-        if evaluation.verdict == Verdict.VERIFIED:
-            selected, projection = evaluation, rows
-            break
-    verdict = Verdict.VERIFIED if selected else Verdict.UNVERIFIABLE
-    if not selected and any(item.verdict == Verdict.INVALID for item in evaluations):
-        verdict = Verdict.INVALID
+    note = None
+    try:
+        for candidate in sorted(candidates, key=lambda item: item.through, reverse=True):
+            evaluation, rows = evaluate(catalog, warehouse, namespace, store, capture, candidate)
+            evaluations.append(evaluation)
+            if evaluation.verdict == Verdict.VERIFIED:
+                selected, projection = evaluation, rows
+                break
+    except KeyboardInterrupt:
+        selected, projection = None, None
+        note = "Candidate search interrupted."
+    verdict = search_verdict(evaluations, selected, interrupted=note is not None)
     report = Report("iceberg-history", verdict, inventory, evaluations, evaluations[0] if evaluations else None,
                     selected, monotonic() - started, "Review the verified cut before release." if selected else
-                    "Hold release until the history and its evidence can be verified.")
+                    "Hold release until the history and its evidence can be verified.", note)
     result = report.to_dict()
     result["latest_invoice_projection"] = projection
     return result

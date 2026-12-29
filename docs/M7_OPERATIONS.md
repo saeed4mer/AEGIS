@@ -23,7 +23,7 @@ $m5Run = [guid]::NewGuid().ToString()
 & $aegisPython -u -m lab.m5_demo reopen --root $m5Root --run-id $m5Run --scenario partial
 ```
 
-The M5 demo stages the synthetic PostgreSQL source, builds the primary history, copies snapshots and closes the Kafka capture before recovery assessment. The reopen command starts only the restored warehouse. Read `bundles/partial/assessment.json` and confirm the selected cut and known gap. For a missing-proof assessment, repeat the reopen command with `--scenario missing-evidence` and expect exit 2 and `UNVERIFIABLE`. `--scenario interrupted` and `--max-candidates 1` demonstrate exit 3. [M5 reproduction and isolation](M5_COMPLETION.md#reproduce-on-windows)
+The M5 demo stages the synthetic PostgreSQL source, builds the primary history, copies snapshots and closes the Kafka capture before recovery assessment. The reopen command starts only the restored warehouse with bucket-scoped read credentials. Preparation stops before verification. The assessment child reads `verifier.json` and writes its report locally. Preserve this directory as private lab state. Only the isolated replay service needs writer credentials. The CLI reopens storage for checked reads with the verifier identity. Legacy manifests remain historical metadata. Use a fresh workspace, plan and explicit approval for schema 2. Read `bundles/partial/assessment.json` and confirm the selected cut and known gap. For a missing-proof assessment, repeat the reopen command with `--scenario missing-evidence` and expect exit 2 and `UNVERIFIABLE`. `--scenario interrupted` and `--max-candidates 1` demonstrate exit 3. [M5 reproduction and isolation](M5_COMPLETION.md#reproduce-on-windows)
 
 ## Replay, approve and roll back
 
@@ -31,8 +31,9 @@ The M6 runbook has the individual dry-run, interruption, retry, verify, approve,
 
 ```powershell
 & $aegisPython -m lab.m7_drill --m5-root $m5Root --m5-run-id $m5Run --workspace runs/m6-m7-repro --rollback
-& $aegisPython -m lab.m7_history_comparison --m5-root $m5Root --m5-run-id $m5Run --output runs/m7-repro/native-cases.json
-& $aegisPython -m lab.m7_benchmark --output runs/m7-repro/results.json
+$measure = "runs/m7-$([guid]::NewGuid().ToString('N'))"
+& $aegisPython -m lab.m7_history_comparison --m5-root $m5Root --m5-run-id $m5Run --output "$measure/native-cases.json"
+& $aegisPython -m lab.m7_benchmark --output "$measure/results.json"
 ```
 
 [M6 operator sequence](M6_COMPLETION.md#reproduce-on-windows), [benchmark procedures](M7_BENCHMARKS.md)

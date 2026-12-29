@@ -299,7 +299,7 @@ def main():
     result = verify(client, spec.warehouse, spec.namespace, store, captured,
                     [load_candidate(path) for path in args.candidate], catalog_uri=spec.catalog)
     save(args.output, result)
-    raise SystemExit({"VERIFIED": 0, "INVALID": 2, "UNVERIFIABLE": 3}[result["verdict"]])
+    raise SystemExit({"VERIFIED": 0, "INVALID": 2, "UNVERIFIABLE": 3, "SEARCH_INCOMPLETE": 3}[result["verdict"]])
 
 
 if __name__ == "__main__":

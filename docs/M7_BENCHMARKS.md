@@ -1,5 +1,7 @@
 # Benchmark results
 
+These measurements belong to the M7 implementation at `2759a01` and the synthetic scope below. They predate audit remediation. The retained 1,860 samples and the unsuccessful native repair remain historical evidence.
+
 The deterministic comparison covers 10 searches and 14 declared candidates at each of 1,000 and 10,000 synthetic invoices. The approved independent-evidence verifier had zero false accepts and selected the newest provable point in every applicable case. Aggregate checks accepted all six known invalid candidates. Internal consistency checks accepted four, including an internally balanced swap and an omitted complete invoice.
 
 | Outcome per scale | A · Aggregate | B · Internal | C · Independent |
@@ -20,9 +22,13 @@ The candidate denominators are all declared candidates with known data truth. A 
 ## Run and method
 
 ```powershell
-& .venv/Scripts/python.exe -m lab.m7_benchmark --config benchmarks/config.json --output runs/m7-benchmark/results.json
-& .venv/Scripts/python.exe -m lab.m7_publish_benchmarks runs/m7-benchmark/results.json benchmarks/results
+$run = "runs/m7-$([guid]::NewGuid().ToString('N'))"
+& .venv/Scripts/python.exe -m lab.m7_benchmark --config benchmarks/config.json --output "$run/results.json"
+if ($LASTEXITCODE) { throw 'Measurement failed. Keep the failure record.' }
+& .venv/Scripts/python.exe -m lab.m7_publish_benchmarks "$run/results.json" "$run/published"
 ```
+
+Both commands require fresh destinations. A failed or interrupted scale records completed scales and the failure in a separate `*.failed-*.json` file. The publisher stages both files together and refuses failed runs. Keep all runs and use another directory for a repeat.
 
 Use the fixed seed 123 and the same pinned candidate sets across policies. Each run builds four variants of two versions in real local Iceberg tables, with independent in-memory evidence created before mutation. The oracle is a separate scenario specification consulted after execution. It sends neither its data truth nor its expected selection to any policy. The mixed set uses exact version pins 2/1/2 with cut 1 available. The missing-snapshot scenario supplies an unusable pin and a valid older cut. The interrupted search allows exactly one candidate evaluation. C uses the approved M1 planner and exact snapshot reader; evidence integrity and identity comparison run in full. A checks relative row counts and both portfolio equations. B adds unique keys, related-invoice membership, prescribed line slots and exact integer arithmetic. Native history has variable line counts. The supplemental native comparison checks revision membership using the actual history keys.
 

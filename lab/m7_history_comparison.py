@@ -81,7 +81,7 @@ def compare(scope):
 
     prepared = read(scope.child("prepared.json"))
     outage = read(scope.child("outage.json"))
-    with lakehouse(scope.child("recovery-warehouse"), scope.instance) as (keys, _):
+    with lakehouse(scope.child("recovery-warehouse"), scope.instance, verification=True) as (keys, _):
         client = catalog(keys, scope.warehouse, scope.instance)
         isolation = isolation_evidence(scope, client, keys, outage, prepared["namespaces"])
         if not isolation["passed"]:

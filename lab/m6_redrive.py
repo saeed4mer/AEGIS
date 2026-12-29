@@ -90,7 +90,6 @@ def redrive(run, tools, pg_bin):
                        lambda: worker.read_log().count(f"DUPLICATE {retained['body']['xid']} ") == len(fixture))
             redriven = records(lab, worker.namespace, "revisions")
             clean_dlq = records(lab, worker.namespace, "dlq")
-            proof = verify_resolution(store, retained, expired, buffered, missing, redriven, clean_dlq)
             isolated_input = []
             for topic in lab.topics:
                 actual = records(lab, lab.prefix, topic.removeprefix(lab.prefix + "."))
@@ -98,6 +97,8 @@ def redrive(run, tools, pg_bin):
                 require([(json.loads(entry["key"]), entry["body"]) for entry in actual] == expected * 2,
                         f"Isolated redrive input differs from the two recorded deliveries on {topic}")
                 isolated_input.extend(actual)
+            proof = verify_resolution(store, retained, expired, buffered, missing, redriven, clean_dlq,
+                                      isolated_input=isolated_input, original_input=fixture)
             immutable(root / "resolution.json", {"resolution": proof, "retained_revision": retained,
                       "redrive_outputs": redriven, "redrive_dead_letters_at_verification": clean_dlq,
                       "isolated_input": isolated_input})

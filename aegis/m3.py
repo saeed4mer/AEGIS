@@ -5,7 +5,7 @@ from collections import defaultdict
 from aegis.m2.store import is_integer, json_bytes
 
 
-def reconcile(store, baseline, revisions, *, baseline_cut, through):
+def reconcile(store, baseline, revisions, *, baseline_cut, through, baseline_repeats=()):
     """Check every committed revision in the declared prefix, including old invoice versions."""
     if not is_integer(baseline_cut) or not is_integer(through, baseline_cut):
         raise ValueError("Invalid coverage bounds")
@@ -16,7 +16,9 @@ def reconcile(store, baseline, revisions, *, baseline_cut, through):
     live = {}
     seen = {}
     duplicates = 0
-    for channel, messages in (("baseline", baseline), ("revisions", revisions)):
+    # Never allow a later delivery to supply a slot missing at the freeze.
+    for channel, messages, frozen in (("baseline", baseline, False), ("baseline", baseline_repeats, True),
+                                      ("revisions", revisions, False)):
         for item in messages:
             if item.get("channel") != channel or item.get("source_id") != identity.source_id:
                 issues.append("wrong_source_or_channel")
@@ -49,6 +51,9 @@ def reconcile(store, baseline, revisions, *, baseline_cut, through):
                     issues.append(f"conflicting_duplicate:{seq}")
                 else:
                     duplicates += 1
+                continue
+            if frozen:
+                issues.append(f"new_row_after_baseline_fence:{expected_id}")
                 continue
             seen[expected_id] = image
             if channel == "baseline":

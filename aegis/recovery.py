@@ -5,7 +5,7 @@ from hashlib import sha256
 from time import monotonic
 from urllib.parse import urlsplit
 
-from aegis.history import Candidate, Pin, TABLES, evaluate, read_schema
+from aegis.history import Candidate, Pin, TABLES, evaluate, read_schema, search_verdict
 from aegis.history_coverage import examine
 from aegis.m2.store import EvidenceError, is_integer, json_bytes
 from aegis.models import SnapshotRef
@@ -216,11 +216,7 @@ def assess(run_id, scenario, candidates, assess_one, store, capture, source_head
                 break
     except (Exception, KeyboardInterrupt) as defect:
         note = str(defect) or type(defect).__name__
-    verdict = Verdict.VERIFIED if selected else Verdict.UNVERIFIABLE
-    if note:
-        verdict = Verdict.SEARCH_INCOMPLETE
-    elif not selected and any(item.verdict == Verdict.INVALID for item in evaluations):
-        verdict = Verdict.INVALID
+    verdict = search_verdict(evaluations, selected, interrupted=note is not None)
     evidence, evidence_error = available_evidence(store)
     frontier = evidence.head if evidence else None
     replay = advise(store, capture, source_head, selected, frontier)
