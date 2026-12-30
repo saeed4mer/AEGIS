@@ -54,11 +54,20 @@ def ensure_topics(lab, prefix, channels):
         except KafkaException as error:
             if error.args[0].code() != KafkaError.TOPIC_ALREADY_EXISTS:
                 raise
-    metadata = admin.list_topics(timeout=10).topics
-    for item in names:
-        topic = metadata[item.topic]
-        if topic.error or set(topic.partitions) != {0}:
-            raise ValueError(f"Expected one partition for {item.topic}")
+    def visible():
+        metadata = admin.list_topics(timeout=5).topics
+        for item in names:
+            topic = metadata.get(item.topic)
+            if topic is None or not topic.partitions:
+                return False
+            if topic.error or set(topic.partitions) != {0}:
+                raise ValueError(f"Expected one partition for {item.topic}")
+            if topic.partitions[0].leader < 0:
+                return False
+        return True
+
+    # Kafka can acknowledge topic creation before the broker publishes its metadata.
+    eventually(f"Kafka topic metadata for {prefix}", visible, timeout=30)
 
 
 def ensure_tables(client, namespace):

@@ -7,7 +7,7 @@ import "./explore.css";
 const tourSteps = [
   { id: "invoices", label: "Invoices", title: "Meet the invoices.", description: "Start with two invoices recorded at the source. Each has a receipt that AEGIS can check later." },
   { id: "check-restore", label: "Compare", title: "The totals match. Is that enough?", description: "The warehouse was restored. First compare the totals. Then check each invoice against its receipt." },
-  { id: "recorded-incident", label: "Investigate", title: "Find a recovery point.", description: "In a recorded AEGIS run, one of the restored tables was missing tax history. A recovery point marks the latest transaction in a stretch of verified history." },
+  { id: "recorded-incident", label: "Inspect", title: "Find a recovery point.", description: "In a recorded AEGIS run, one of the restored tables was missing tax history. A recovery point marks the latest transaction in a stretch of verified history." },
   { id: "replay", label: "Replay", title: "Rebuild the missing history.", description: "AEGIS used two retained transactions to rebuild the missing revisions in a separate warehouse. Then it checked the rebuilt history against the source evidence." },
   { id: "result", label: "Result", title: "See what AEGIS proved.", description: "The repaired history passed a fresh check. An approved read target and the history AEGIS has verified can move separately." },
 ] as const;
@@ -21,24 +21,20 @@ function getStepIndex() {
   return tourSteps.findIndex(({ id }) => id === location.hash.slice(1));
 }
 
-function Beanie() {
+function PropellerCap() {
   return (
-    <div className="beanie-stage" aria-hidden="true">
-      <div className="beanie-plate">
-        <div className="beanie">
-          <div className="beanie-stem" />
-          <div className="beanie-rotor" />
-          <div className="beanie-crown">
-            <div className="beanie-panel" />
-          </div>
-          <div className="beanie-cuff" />
-          <div className="beanie-tag" />
+    <div className="cap-stage" aria-hidden="true">
+      <div className="cap-plate">
+        <div className="propeller-cap">
+          <div className="cap-visor" />
+          <div className="cap-crown" />
+          <div className="cap-spindle" />
+          <div className="cap-rotor"><span className="cap-hub" /></div>
         </div>
       </div>
     </div>
   );
 }
-
 function Welcome({ headingRef, start }: { headingRef: React.Ref<HTMLHeadingElement>; start: () => void }) {
   return (
     <main className="guide-welcome" id="guide-content">
@@ -54,7 +50,7 @@ function Welcome({ headingRef, start }: { headingRef: React.Ref<HTMLHeadingEleme
           </a>
         </div>
       </div>
-      <Beanie />
+      <PropellerCap />
     </main>
   );
 }
@@ -256,7 +252,7 @@ export function Explore() {
 
   const panels = [
     <InvoicesExample />,
-    <RestoreExample compared={compared} compare={() => setCompared(!compared)} />,
+    <RestoreExample compared={compared} compare={() => setCompared((open) => !open)} />,
     <CandidateComparison />,
     <ReplayResult />,
     <TourResult />,
@@ -295,20 +291,6 @@ export function Explore() {
           {next ? "Continue" : "Try AEGIS for yourself"} <Arrow />
         </a>
       </div>
-    </main>
-  );
-}
-
-export function LabEntry() {
-  const fromResult = new URLSearchParams(location.search).get("from") === "result";
-
-  return (
-    <main className="guide-lab-entry" id="guide-content">
-      <h1>Recovery lab</h1>
-      <p>Dataset setup and live recovery are coming in the next milestones. You can walk through a recorded recovery in the guided tour.</p>
-      <a className="explore-link guide-primary" href={fromResult ? "/explore#result" : "/explore"}>
-        <Arrow direction="left" /> Back to guided exploration
-      </a>
     </main>
   );
 }

@@ -6,7 +6,8 @@ import "@fontsource-variable/geist/wght.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "./styles.css";
 import { Diagram } from "./Diagram";
-import { Explore, LabEntry } from "./Explore";
+import { Explore } from "./Explore";
+import { Lab } from "./Lab";
 import { Shield } from "./Shield";
 import { Arrow, Header } from "./SiteChrome";
 import { amount, chapters, invoices, restoredTotal, sourceTotal } from "./story-data";
@@ -180,11 +181,11 @@ function Landing() {
 
 const route = window.location.pathname.replace(/\/$/, "");
 const routePages: Record<string, { title: string; Page: typeof Explore }> = {
-  "/explore": { title: "Explore AEGIS", Page: Explore },
-  "/lab": { title: "Recovery Lab · AEGIS", Page: LabEntry },
+  "/explore": { title: "Explore AEGIS · Data Recovery Lab", Page: Explore },
+  "/lab": { title: "Recovery Lab · AEGIS", Page: Lab },
 };
 const page = routePages[route];
-if (page) document.title = `${page.title} · Data Recovery Lab`;
+if (page) document.title = page.title;
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

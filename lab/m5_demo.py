@@ -90,14 +90,14 @@ def write_primary(lab, workspace, keys, service, scenarios, store):
     return primary, spec, candidates, captures, faults, processes
 
 
-def materialize(scope, primary, restore, spec, candidates, scenario, cut):
+def materialize(scope, primary, restore, spec, candidates, scenario, cut, *, older_cut=CUTS[0]):
     namespace = scope.namespace(scenario, cut)
     restore.create_namespace(namespace)
     mappings, operations = {}, []
     for role, name in TABLES.items():
         origin_cut = cut
         if scenario in ("partial", "interrupted") and role == "tax":
-            origin_cut = CUTS[0]
+            origin_cut = older_cut
             operations.append({"operation": "restore_older_table_snapshot", "role": role, "origin_cut": origin_cut})
         pin = candidates[origin_cut].pins[role]
         source = primary.load_table(pin.table)

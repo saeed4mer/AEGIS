@@ -1,0 +1,6 @@
+Invoice reference,Position,Line amount,Invoice VAT,Invoice total,CCY
+4103,2,600,50,1050,AED
+4101,1,80,10,210,AED
+4102,1,600,30,630,AED
+4103,1,400,50,1050,AED
+4101,2,120,10,210,AED

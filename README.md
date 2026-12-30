@@ -12,7 +12,17 @@ AEGIS verifies restored financial transaction data against independently retaine
 | Verification policies | Independent evidence accepted none of the six known-invalid benchmark candidates at either tested scale, 1,000 or 10,000 invoices. Aggregate checks accepted all six. |
 | Interrupted replay | Retry reconciled four already committed writes and completed five remaining commits. Repetition made **zero additional commits**. |
 
-[Run on Windows](#run-on-windows) · [Three-minute demo](docs/demo.md) · [Benchmarks](docs/benchmarks.md) · [Native runbook](docs/runbook.md)
+[Browser lab](#browser-lab) · [Run on Windows](#run-on-windows) · [Three-minute demo](docs/demo.md) · [Benchmarks](docs/benchmarks.md) · [Native runbook](docs/runbook.md)
+
+## Browser lab
+
+Start at `/` for the scroll story, then use `/explore` to compare a two-invoice restore and walk through a recorded AEGIS recovery. At `/lab`, generate invoices or upload a compatible CSV, preview and validate the rows, and seal the PostgreSQL source evidence. Run a native experiment on that dataset, inspect the invoice and snapshot findings, and download the report as text or JSON.
+
+The live lab offers an older tax snapshot and a missing-evidence scenario. Successful replay creates a separately verifiable repaired target. Read-only approval is an explicit CLI operation and business writes remain held.
+
+![Browser recovery report showing rejected cut 3, selected cut 2, verified repair at cut 3, and the restored tax amount for invoice 4103](assets/browser-recovery.png)
+
+[Browser setup and CSV format](web/README.md) · [Release checks](docs/RELEASE_CHECKLIST.md)
 
 ## Why a balanced restore can be wrong
 
@@ -196,6 +206,7 @@ $m2Output = "runs/m2-$([guid]::NewGuid().ToString('N'))"
 | Streaming and history writer | [Flink assembly](flink/src/main/java/aegis/Assemble.java), [Iceberg writer](lakehouse/stream/src/main/java/aegis/history/HistoryJob.java) |
 | Restored-history assessment | [History verifier](aegis/history.py), [recovery candidate evaluator](aegis/recovery.py) |
 | Controlled replay and publication | [Planner](aegis/replay_plan.py), [writer](aegis/replay.py), [ledger](aegis/replay_ledger.py), [operator CLI](lab/m6_recovery.py) |
+| Browser and live intake | [Frontend](web/), [loopback intake](lab/ui3_intake.py), [native browser experiment adapter](lab/ui4_recovery.py) |
 | Test and measurement evidence | [Tests](tests/), [benchmarks](benchmarks/), [dashboard provisioning](monitoring/) |
 | Operations and project records | [Runbook](docs/runbook.md), [validation](docs/validation/), [development history](docs/history/) |
 
@@ -209,5 +220,5 @@ The independent re-audit assessed implementation commit [5d25ff4](https://github
 
 - The lab shares a physical laptop and disk. It assumes a trusted PostgreSQL writer, protected independent evidence and a controlled local recovery writer.
 - Transport is at least once. Recovery is limited to declared candidates with usable evidence and pinned snapshot objects. Replay depends on retained, bounded inputs.
-- Publication is read-only and business writes remain held. Recovery observations used prepared synthetic fixtures. Time-based RPO is unknown and 100,000 invoices were unmeasured.
+- Publication is read-only and business writes remain held. Historical benchmark observations used prepared synthetic fixtures. The browser lab supports the documented bounded CSV contract and two controlled scenarios. Time-based RPO is unknown and 100,000 invoices were unmeasured.
 - The experiments establish neither a production disaster recovery guarantee nor regulatory certification.
